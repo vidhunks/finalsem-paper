@@ -1,0 +1,20 @@
+{
+  "experiment": "A1_leakage_attribution",
+  "E1_reference": {
+    "nn_saliency_peak": 1621,
+    "cpa_leak_peak": 1676,
+    "cpa_peak_r": 0.4114866301457189,
+    "corr_saliency_cpa": 0.5004804500688261,
+    "label": "HW(fqmul) reduced product",
+    "classes": 13
+  },
+  "E3_pqm4": {
+    "nn_saliency_peak": 2083,
+    "cpa_leak_peak": 2096,
+    "cpa_peak_r": 0.3171903059764424,
+    "corr_saliency_cpa": 0.3110349511282227,
+    "label": "HW(hi16) raw 32-bit product",
+    "classes": 17
+  },
+  "finding": "Each trained attack network localises on its implementation-specific leaking intermediate: reference on the Montgomery-reduced product, pqm4 on the raw 32-bit product. Supports C1 (leakage-model mismatch)."
+}
