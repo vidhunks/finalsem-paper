@@ -59,7 +59,25 @@ Portability Across Implementations and the Limits of Masking}
 % Why implementation-specific leakage matters for evaluation; limits of masking; guidance.
 
 \section{Related Work}
-% DL-SCA on Kyber; "Enhancing Portability in DL-SCA Against Kyber" (2024); masking attacks.
+% DL-SCA on Kyber is an active area; our contribution is positioned against it, not as "first".
+% - Open EM dataset for ML-KEM (IACR ePrint 2026/1851): the benchmark dataset used here
+%   (reference, pqm4, masked). Position our results against its baselines.
+% - Non-profiled DL on basemul (Ledger Donjon); profiled DL on polynomial multiplication
+%   with coefficient labels (ACM 10.1145/3807506, MLP/CNN/LSTM/Transformer).
+% - Portability: "Enhancing Portability in DL-SCA Against Kyber" (ISPEC 2024,
+%   10.1007/978-981-97-9053-1_9) -- Ablated Multiple Leakage Point Model on pqm4; and
+%   cross-device generalization (PLoS One 2026, pone.0358974). These treat portability as
+%   distribution shift to be ALIGNED.
+% - Masked Kyber768 (mkm4): broken by second-order CPA (Ledger Donjon), i.e. CLASSICAL, not DL.
+%   Profiled DL on masked Kyber exists for other masked implementations (HKL+22; Wang-Brisfors-Dubrova 2023).
+%
+% NOVELTY POSITIONING (our distinct contribution):
+% (1) Leakage-MODEL portability: cross-implementation transfer fails not merely due to
+%     distribution shift but because the exploitable INTERMEDIATE differs -- the reference C
+%     code leaks the Montgomery-reduced product while pqm4/masked leak the raw 32-bit product;
+%     a reference-trained model is effectively blind to pqm4 (corr 0.04 vs 0.70).
+% (2) A profiled DEEP-LEARNING second-order attack on mkm4 (vs the existing classical CPA).
+% (3) An identifiability limit: the Hamming-weight model plateaus (key rank ~190, not 0) on pqm4.
 
 \section{Conclusion}
 % Summary + future work (E4 power, E5 masked full results, E6 full-key recovery).
