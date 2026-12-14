@@ -1,0 +1,24 @@
+{
+  "experiment": "E2c",
+  "impl": "pqm4",
+  "coefs": {
+    "0": {
+      "true_a": 679,
+      "n_profile": 40000,
+      "n_attack": 20000,
+      "ge_first": 1057.3,
+      "ge_last": 198.0,
+      "ge_min": 190.4,
+      "traces_to_disclosure": -1
+    },
+    "1": {
+      "true_a": 1286,
+      "n_profile": 40000,
+      "n_attack": 20000,
+      "ge_first": 1414.0,
+      "ge_last": 890.0,
+      "ge_min": 770.05,
+      "traces_to_disclosure": -1
+    }
+  }
+}

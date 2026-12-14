@@ -1,0 +1,69 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,url,hyperref}
+
+\title{Deep-Learning Side-Channel Analysis of ML-KEM (Kyber-768):\\
+Portability Across Implementations and the Limits of Masking}
+\author{\IEEEauthorblockN{vidhun}\IEEEauthorblockA{(affiliation)}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% TODO: 150-200 words. We study profiled deep-learning side-channel attacks on the
+% ML-KEM-768 base-multiplication across a reference C implementation, the optimised
+% pqm4 Cortex-M4 build, and a first-order masked implementation. We show (i) a CNN
+% recovers a secret coefficient in ~12 traces on the reference, far fewer than classical
+% CPA/template attacks; (ii) a reference-trained model does NOT transfer to pqm4 even with
+% fine-tuning, because the exploitable leakage is a different intermediate (the raw 32-bit
+% product rather than the Montgomery-reduced value) -- making pqm4 look deceptively secure
+% under the reference's leakage model; and (iii) pqm4's own model yields a ~9x key-space
+% reduction. We quantify the gap and discuss implications for evaluating PQC implementations.
+\end{abstract}
+
+\section{Introduction}
+% Motivation: PQC/ML-KEM standardised; side-channel threat to embedded deployments;
+% DL-SCA state of the art; gap: cross-implementation/portability and masking. Contributions.
+
+\section{Background}
+% ML-KEM-768, NTT-domain basemul, Montgomery arithmetic (fqmul(x,y)=x y 2^{-16} mod q),
+% profiled DL-SCA, guessing entropy / TTD, masking (arithmetic shares).
+
+\section{Threat Model}
+% Profiled attacker: profiling device with known key; attack device with fixed unknown key.
+% Target intermediate; assumptions.
+
+\section{Datasets}
+% d0nj0n ML-KEM EM dataset: reference, pqm4, masked. Trace shapes, variable/fixed key,
+% operand metadata. EM-only (motivates the E4 limitation).
+
+\section{Methodology}
+% CNN architecture (4 conv blocks + dense head); labels (HW(fqmul) reference; raw-product
+% high half for pqm4; value vs HW models); key-ranking / guessing-entropy procedure;
+% checkpointing. Classical baselines: CPA and Gaussian templates.
+
+\section{Experiments and Results}
+\subsection{E1: Reference baseline}
+% CNN recovers a0=1026 in TTD=12 traces. Fig: results/E1/E1_ge_curve.png
+\subsection{E2: Deep learning vs classical}
+% DL 12 vs template ~100 vs CPA several hundred. Table + Fig E2_comparison.png.
+\subsection{E3: Cross-implementation (reference $\rightarrow$ pqm4)}
+% Transfer fails; wrong model hides leak (corr 0.04); correct raw-product model (0.32-0.68);
+% ~9x reduction, plateau (CNN + classical template agree); value-model attempt.
+% Figs: E2_transfer.png, E2b_vs_E2.png, E2c_plateau.png.
+\subsection{E4: Cross-modality (EM $\leftrightarrow$ power)}
+% Limitation: EM-only dataset; plan with a power dataset.
+\subsection{E5: Masked implementation}
+% Second-order attack on b=b_s0+b_s1; shares captured separately. (Results TBD.)
+
+\section{Countermeasures and Discussion}
+% Why implementation-specific leakage matters for evaluation; limits of masking; guidance.
+
+\section{Related Work}
+% DL-SCA on Kyber; "Enhancing Portability in DL-SCA Against Kyber" (2024); masking attacks.
+
+\section{Conclusion}
+% Summary + future work (E4 power, E5 masked full results, E6 full-key recovery).
+
+\bibliographystyle{IEEEtran}
+% \bibliography{refs}
+\end{document}

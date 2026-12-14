@@ -1,0 +1,12 @@
+{
+  "experiment": "E2b",
+  "impl": "pqm4",
+  "label": "HW(hi16 of raw product)",
+  "n_profile": 20000,
+  "n_attack": 5000,
+  "true_a0": 679,
+  "ge_first": 972.3,
+  "ge_last": 203.0,
+  "ge_min": 176.2,
+  "traces_to_disclosure": -1
+}

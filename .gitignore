@@ -1,0 +1,49 @@
+# ---- SECRETS: never commit ----
+**/.kaggle/
+**/kaggle.json
+**/access_token
+**/*token*
+*.pem
+*.key
+.env
+
+# ---- Large data / raw traces: never commit ----
+*.zip
+*.tar.gz
+# raw EM/power traces and operand metadata (big). GE-curve .npy under results/ are
+# whitelisted explicitly below.
+**/traces*.npy
+**/mult_*.npy
+**/prof_*.npy
+**/atk_*.npy
+**/ap_*.npy
+**/bp_*.npy
+**/ct_*.npy
+**/masked_keys*.npy
+**/trigs*.npy
+data/
+download/
+masked_sub/
+upload*/
+pqm4var/
+refvar/
+
+# ---- Model checkpoints (big) ----
+*.pt
+*.pth
+**/ckpt/
+
+# ---- Kaggle/Colab working dirs & push bundles ----
+output_*/
+push_*/
+
+# ---- misc ----
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# ---- Whitelist: keep the small result artifacts under results/ ----
+!results/**/*.npy
+!results/**/*.png
+!results/**/*.json

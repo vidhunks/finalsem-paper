@@ -1,0 +1,16 @@
+{
+  "done": {
+    "E1_cnn_seed0": {
+      "experiment": "E1",
+      "data": "real",
+      "label": "HW(fqmul(a0,b0))",
+      "n_profile": 40000,
+      "n_attack": 5000,
+      "true_a0": 1026,
+      "ge_first": 619.85,
+      "ge_last": 0.0,
+      "ge_min": 0.0,
+      "traces_to_disclosure": 12
+    }
+  }
+}
