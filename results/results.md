@@ -42,8 +42,20 @@ Recovering the same a0 = 1026, same attack traces, fair baselines:
 ## E4 — Cross-modality (EM ↔ power)
 - Not run: the d0nj0n dataset is EM-only. Needs a separate power-trace dataset.
 
-## E5 — Masked implementation (planned)
+## E5 — Masked implementation (leakage characterised; attack pending)
 - Target: masked ML-KEM-768 basemul; `a` public (ciphertext), `b` secret key,
   arithmetically masked `b = b_s0 + b_s1 mod q`. Each share's basemul captured separately
   (`traces_s0`, `traces_s1`). Second-order attack (combine the two shares).
-- Data layout characterised; attack not yet run.
+- **Leakage characterisation (coef 0, 6k traces):** each share leaks strongly under the
+  raw-product-high-bits model (same as pqm4; the reduced `fqmul` value is ~0.04):
+
+  | share | best model | max corr | POI |
+  |-------|-----------|----------|-----|
+  | s0 | HW(raw product >>20) | **0.70** | ~510 |
+  | s1 | HW(raw product >>20) | **0.57** | ~472 |
+
+- Implication: first-order masking splits the secret so first-order attacks on `b` fail,
+  but each share leaks individually at a clear point — so a **second-order attack**
+  (combining the two shares via `b = b_s0 + b_s1`) is expected to recover the key. This is
+  the headline test of whether DL-SCA defeats the masking countermeasure.
+- Attack implementation pending (profile per-share models, combine over the mask).
