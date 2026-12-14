@@ -52,8 +52,9 @@ we answer at the level of the leaked intermediate. Concretely:
   correct intermediate, including its identifiability ceiling.
   \item \textbf{C3 (masking).} We give a profiled second-order analysis of the masked
   implementation and an honest account of when it is feasible on the benchmark data.
-  \item \textbf{C4 (methodology).} We document a Hamming-weight identifiability plateau
-  and the distinction between profiling SNR and attack SNR.
+  \item \textbf{C4 (methodology).} We show the pqm4 guessing-entropy plateau is \emph{not}
+  an identifiability ceiling---an oracle Hamming-weight predictor recovers the key
+  fully---but a predictor-accuracy/SNR limit, and we discuss the profiling-vs-attack SNR gap.
 \end{itemize}
 
 \section{Background}
@@ -163,9 +164,7 @@ $1$). Retraining \texttt{pqm4} with the correct raw-product label drives GE from
 a minimum of $176$ (Table~\ref{tab:e3}); a scaled run ($40{,}000$ profiling) reaches
 $190$ for coefficient $0$. This is a useful $\sim\!9\times$ reduction relative to random,
 but it does \emph{not} converge to rank $1$: an independent Gaussian template reproduces
-the same plateau, indicating a Hamming-weight \emph{identifiability} limit rather than a
-training artefact. A value (identity) model is under evaluation to test whether the
-plateau is intrinsic to the leakage or to the HW abstraction.
+the same plateau. We analyse its cause in A4.
 \begin{table}[t]\centering
 \caption{E3: \texttt{pqm4} with the correct raw-product leakage model.}
 \label{tab:e3}
@@ -200,6 +199,18 @@ $32$-bit product.}
 \label{fig:a1}
 \end{figure}
 
+\subsection{A4: The pqm4 plateau is a predictor limit, not an identifiability ceiling}
+To explain the E3 plateau we give the attacker a perfect oracle HW predictor (the true
+label per trace) and rank candidates. For all three labels the oracle reaches rank~$1$
+(e.g.\ reference and pqm4 hi16 at $\le\!100$ traces), and over the full $20{,}000$ attack
+traces exactly \emph{one} candidate---the true key---is consistent. The HW label therefore
+fully identifies the key; the plateau is a predictor-accuracy/SNR limit, not an
+identifiability ceiling. Consistent with this, the $256$-class value model overfits pqm4
+and does not beat the plateau. We further note that i.i.d.\ prediction noise would still
+accumulate to rank~$1$, so the stable floor implies the network's errors are
+\emph{structured} (operand-correlated) rather than random---pointing to predictor quality,
+trace count and SNR as the levers to close it.
+
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)
 capture (CPA $0.70$ and $0.54$). However, in the \emph{attack} (fixed-key) capture only
@@ -221,8 +232,9 @@ $256$-coefficient key.
 Our results argue that implementation-specific leakage must be part of how PQC
 implementations are evaluated: a model or evaluation tuned to a reference intermediate can
 declare an optimised build ``secure'' simply because it is looking at the wrong quantity.
-The \texttt{pqm4} plateau further shows that a Hamming-weight abstraction can cap
-identifiability even when correlation is high. For masking, the key practical lesson is
+The \texttt{pqm4} plateau further shows that a high per-sample correlation need not yield
+rank-$1$ recovery when the learned predictor is inaccurate---even though, as A4 shows, the
+information to recover the key is present. For masking, the key practical lesson is
 that an attack is only as strong as the \emph{weakest} share in the \emph{attack} set.
 
 \section{Related Work}
