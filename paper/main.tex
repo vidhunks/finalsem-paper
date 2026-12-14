@@ -9,78 +9,241 @@ Portability Across Implementations and the Limits of Masking}
 \maketitle
 
 \begin{abstract}
-% TODO: 150-200 words. We study profiled deep-learning side-channel attacks on the
-% ML-KEM-768 base-multiplication across a reference C implementation, the optimised
-% pqm4 Cortex-M4 build, and a first-order masked implementation. We show (i) a CNN
-% recovers a secret coefficient in ~12 traces on the reference, far fewer than classical
-% CPA/template attacks; (ii) a reference-trained model does NOT transfer to pqm4 even with
-% fine-tuning, because the exploitable leakage is a different intermediate (the raw 32-bit
-% product rather than the Montgomery-reduced value) -- making pqm4 look deceptively secure
-% under the reference's leakage model; and (iii) pqm4's own model yields a ~9x key-space
-% reduction. We quantify the gap and discuss implications for evaluating PQC implementations.
+We study profiled deep-learning side-channel analysis (DL-SCA) of the ML-KEM-768
+base multiplication across three implementations drawn from a common electromagnetic
+(EM) benchmark dataset: a reference C implementation, the optimised \texttt{pqm4}
+Cortex-M4 build, and a first-order masked implementation (\texttt{mkm4}). Our central
+finding is one of \emph{leakage-model portability}: an attack model trained on one
+implementation is effectively blind to another, not merely because of distribution
+shift, but because the exploitable intermediate itself changes. On the reference
+implementation a convolutional network recovers a secret coefficient in roughly
+$12$ traces---about an order of magnitude fewer than classical correlation power
+analysis (CPA) or Gaussian templates. The same leakage model, applied to \texttt{pqm4},
+collapses to near-chance correlation ($\approx\!0.04$), because \texttt{pqm4} leaks the
+\emph{raw} $32$-bit product rather than the Montgomery-reduced value; switching to the
+correct intermediate restores a usable but bounded $\sim\!9\times$ key-space reduction.
+Gradient-based attribution confirms the mechanism: each trained network localises on
+its implementation-specific leaking sample. Finally, we show that the dataset's
+fixed-key masked capture is data-limited for second-order attacks because the second
+mask share barely leaks in the attack traces. We argue these results have direct
+implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
 \section{Introduction}
-% Motivation: PQC/ML-KEM standardised; side-channel threat to embedded deployments;
-% DL-SCA state of the art; gap: cross-implementation/portability and masking. Contributions.
+ML-KEM (standardised from CRYSTALS-Kyber) is now the primary key-encapsulation
+mechanism recommended for post-quantum deployments, including constrained embedded
+targets. Such targets are exposed to physical side-channel attacks, and profiled
+deep-learning side-channel analysis (DL-SCA) has become the dominant methodology for
+evaluating them. A growing body of work attacks Kyber's polynomial multiplication with
+neural networks, studies attack portability across devices, and attacks masked
+implementations. Much of ``what one would try first'' on ML-KEM has therefore already
+been demonstrated.
+
+Our contribution is deliberately narrow and mechanistic rather than a claim of
+firsts. We ask \emph{why} a profiled model fails to carry across implementations, and
+we answer at the level of the leaked intermediate. Concretely:
+\begin{itemize}
+  \item \textbf{C1 (leakage-model mismatch).} We show that the reference implementation
+  leaks the Montgomery-reduced product while the optimised \texttt{pqm4} and masked
+  builds leak the raw $32$-bit product, and we confirm with gradient attribution that
+  the trained networks key on these different physical samples.
+  \item \textbf{C2 (portability, diagnosed and bounded).} We quantify the failure of a
+  reference-trained model on \texttt{pqm4} and the partial recovery obtained with the
+  correct intermediate, including its identifiability ceiling.
+  \item \textbf{C3 (masking).} We give a profiled second-order analysis of the masked
+  implementation and an honest account of when it is feasible on the benchmark data.
+  \item \textbf{C4 (methodology).} We document a Hamming-weight identifiability plateau
+  and the distinction between profiling SNR and attack SNR.
+\end{itemize}
 
 \section{Background}
-% ML-KEM-768, NTT-domain basemul, Montgomery arithmetic (fqmul(x,y)=x y 2^{-16} mod q),
-% profiled DL-SCA, guessing entropy / TTD, masking (arithmetic shares).
+\textbf{ML-KEM base multiplication.} Decapsulation computes an inner product of the
+secret key with public data in the NTT domain. The core operation is a pointwise
+multiplication (\texttt{basemul}) of coefficients modulo $q=3329$, implemented with
+Montgomery arithmetic. The Montgomery product is
+$\mathrm{fqmul}(x,y) = x\,y\,2^{-16} \bmod q$. We target a single secret coefficient
+$a$ multiplied by a known, varying operand $b$.
+
+\textbf{Leakage intermediates.} Two candidate intermediates matter. The
+\emph{reduced} product $\mathrm{fqmul}(a,b)\in[0,q)$ is what a straightforward C
+implementation stores. The \emph{raw} $32$-bit product $a\cdot b$ (before reduction)
+is what an optimised assembly routine computes in a register; its high bits leak
+through the multiplier/accumulator. We label traces by the Hamming weight (HW) of the
+relevant intermediate.
+
+\textbf{Profiled DL-SCA.} A network is trained on a profiling set with known keys to
+predict the leakage label from a trace, then used to rank the $q$ candidate secrets on
+a disjoint attack set. We report \emph{guessing entropy} (GE), the average rank of the
+true secret (random $\approx q/2 = 1664$), and \emph{traces-to-disclosure} (TTD), the
+smallest number of attack traces after which GE stays $\le 0.5$.
+
+\textbf{Masking.} The protected implementation splits the secret-dependent operand into
+arithmetic shares $b = b_{s_0} + b_{s_1} \bmod q$ and processes each share separately,
+so first-order leakage of the secret is removed; a second-order attack must combine
+leakage from both shares.
 
 \section{Threat Model}
-% Profiled attacker: profiling device with known key; attack device with fixed unknown key.
-% Target intermediate; assumptions.
+We assume the standard profiled attacker: full control of a profiling device with known
+(variable) keys, and access to a target device performing \texttt{basemul} with a fixed,
+unknown secret. The attacker measures EM traces and knows the public operand $b$ per
+trace. We attack one coefficient at a time; full-key recovery (all $256$ coefficients)
+is a straightforward repetition and is left as ongoing work (E6).
 
 \section{Datasets}
-% d0nj0n ML-KEM EM dataset: reference, pqm4, masked. Trace shapes, variable/fixed key,
-% operand metadata. EM-only (motivates the E4 limitation).
+We use a public EM side-channel dataset for ML-KEM that provides three implementations:
+reference, \texttt{pqm4}, and first-order masked (\texttt{mkm4}). Each provides
+variable-key (profiling) and fixed-key (attack) captures of $10{,}000$ samples per
+trace, with per-trace operand metadata. For the masked implementation the two shares are
+captured as separate trace sets with their share values in metadata. The dataset is
+\emph{EM-only}; cross-modality (EM$\leftrightarrow$power) therefore requires an external
+power dataset and is treated as a planned experiment (E4).
 
 \section{Methodology}
-% CNN architecture (4 conv blocks + dense head); labels (HW(fqmul) reference; raw-product
-% high half for pqm4; value vs HW models); key-ranking / guessing-entropy procedure;
-% checkpointing. Classical baselines: CPA and Gaussian templates.
+\textbf{Network.} Our attack model is a 1-D CNN: four convolution blocks
+(\texttt{Conv}$\to$\texttt{BatchNorm}$\to$\texttt{ReLU}$\to$\texttt{AvgPool}, widths
+$16/32/64/64$, kernel $11$) followed by a dense head ($128$ units) and a softmax over
+the label classes. Traces are standardised per sample using profiling-set statistics.
+We train with Adam and cross-entropy, checkpoint per epoch, and select the epoch by
+minimum GE.
+
+\textbf{Labels.} Reference: $\mathrm{HW}(\mathrm{fqmul}(a,b))$ ($13$ classes). \texttt{pqm4}:
+HW of the high half of the raw product, $\mathrm{HW}\big((a\cdot b \bmod 2^{32})\gg 16\big)$
+($17$ classes); we also evaluate a value (identity) model. Masked: per-share HW of the
+raw-product byte.
+
+\textbf{Classical baselines.} CPA uses normalised correlation between each candidate's
+predicted HW and each trace sample. Gaussian templates are fit per HW class on the
+profiling set. GE curves for all methods are averaged over many random trace orderings.
 
 \section{Experiments and Results}
+
 \subsection{E1: Reference baseline}
-% CNN recovers a0=1026 in TTD=12 traces. Fig: results/E1/E1_ge_curve.png
-\subsection{E2: Deep learning vs classical}
-% DL 12 vs template ~100 vs CPA several hundred. Table + Fig E2_comparison.png.
-\subsection{E3: Cross-implementation (reference $\rightarrow$ pqm4)}
-% Transfer fails; wrong model hides leak (corr 0.04); correct raw-product model (0.32-0.68);
-% ~9x reduction, plateau (CNN + classical template agree); value-model attempt.
-% Figs: E2_transfer.png, E2b_vs_E2.png, E2c_plateau.png.
-\subsection{E4: Cross-modality (EM $\leftrightarrow$ power)}
-% Limitation: EM-only dataset; plan with a power dataset.
+On the reference implementation (profiling $40{,}000$, attack $5{,}000$, true coefficient
+$a=1026$), the CNN drives guessing entropy from $619.9$ to $0$ with a
+traces-to-disclosure of $\mathbf{12}$ (Fig.~\ref{fig:e1}). The attack is stable and
+exact.
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../results/E1/E1_ge_curve.png}
+\caption{E1: guessing entropy vs.\ attack traces on the reference implementation. TTD $=12$.}
+\label{fig:e1}
+\end{figure}
+
+\subsection{E2: Deep learning vs.\ classical}
+On identical reference data we compare the CNN against CPA and Gaussian templates
+(Table~\ref{tab:e2}). The CNN reaches stable recovery at $12$ traces (GE $0.25$ at $20$
+traces); the Gaussian template needs on the order of $100$ traces (GE $187$ at $20$,
+$1.26$ at $100$); CPA needs roughly $150$--$200$ (GE $24$ at $100$, $1.5$ at $200$). The
+deep model is thus about an order of magnitude more trace-efficient
+(Fig.~\ref{fig:e2}). The single-sample reference leakage correlation is $0.41$.
+\begin{table}[t]\centering
+\caption{E2: trace efficiency on the reference implementation.}
+\label{tab:e2}
+\begin{tabular}{lccc}
+\toprule
+Method & GE @20 & GE @100 & Stable recovery \\
+\midrule
+CNN (ours) & $0.25$ & $0.10$ & $\sim\!12$ traces \\
+Gaussian template & $187$ & $1.26$ & $\sim\!100$ traces \\
+CPA & $726$ & $24$ & $\sim\!150$--$200$ traces \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../results/E2_dl_vs_classical/E2_comparison.png}
+\caption{E2: DL vs.\ template vs.\ CPA guessing-entropy curves (reference).}
+\label{fig:e2}
+\end{figure}
+
+\subsection{E3: Cross-implementation (reference $\rightarrow$ \texttt{pqm4})}
+A reference-trained model does not transfer to \texttt{pqm4}, with or without
+fine-tuning. The cause is a change of leaking intermediate: the reference leakage model
+(reduced product) correlates only $\approx\!0.04$ with \texttt{pqm4} traces, whereas the
+raw-$32$-bit-product model correlates $0.32$ (coefficient $0$) to $0.68$ (coefficient
+$1$). Retraining \texttt{pqm4} with the correct raw-product label drives GE from $972$ to
+a minimum of $176$ (Table~\ref{tab:e3}); a scaled run ($40{,}000$ profiling) reaches
+$190$ for coefficient $0$. This is a useful $\sim\!9\times$ reduction relative to random,
+but it does \emph{not} converge to rank $1$: an independent Gaussian template reproduces
+the same plateau, indicating a Hamming-weight \emph{identifiability} limit rather than a
+training artefact. A value (identity) model is under evaluation to test whether the
+plateau is intrinsic to the leakage or to the HW abstraction.
+\begin{table}[t]\centering
+\caption{E3: \texttt{pqm4} with the correct raw-product leakage model.}
+\label{tab:e3}
+\begin{tabular}{lccc}
+\toprule
+Run & GE first & GE min & TTD \\
+\midrule
+\texttt{pqm4} hi16, coef.\ 0 ($20$k) & $972$ & $176$ & --- \\
+\texttt{pqm4} scaled, coef.\ 0 ($40$k) & $1057$ & $190$ & --- \\
+\texttt{pqm4} scaled, coef.\ 1 ($40$k) & $1414$ & $770$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../results/E3_pqm4/E2c_plateau.png}
+\caption{E3: \texttt{pqm4} guessing entropy plateaus above rank $1$ (CNN and template agree).}
+\label{fig:e3}
+\end{figure}
+
+\subsection{A1: Leakage attribution}
+To confirm the mechanism behind E3 we compute input-gradient saliency for each trained
+network and overlay it on the measured CPA leakage (Fig.~\ref{fig:a1}). On the reference
+model the saliency peak ($\approx$ sample $1621$) coincides with the reduced-product
+leakage peak ($1676$); on the \texttt{pqm4} model the saliency peak ($2083$) coincides
+with the raw-product leakage peak ($2096$). Each network has independently learned to
+attend to its implementation's leaking intermediate---direct evidence for C1.
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../results/A1_attribution/A1_attribution.png}
+\caption{A1: network gradient saliency (red) vs.\ CPA leakage (grey). Top: reference
+attends to the Montgomery-reduced product. Bottom: \texttt{pqm4} attends to the raw
+$32$-bit product.}
+\label{fig:a1}
+\end{figure}
+
 \subsection{E5: Masked implementation}
-% Second-order attack on b=b_s0+b_s1; shares captured separately. (Results TBD.)
+On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)
+capture (CPA $0.70$ and $0.54$). However, in the \emph{attack} (fixed-key) capture only
+the first share leaks strongly ($0.70$); the second share leaks weakly ($\approx\!0.16$),
+consistently across capture files. We rule out row misalignment, desynchronisation, and
+label-model error as causes. A profiled second-order attack (per-share templates combined
+by circular convolution over the mask) consequently fails to converge. We are evaluating
+whether a CNN can aggregate weakly distributed share-$1$ leakage that single-point methods
+miss; if it cannot, the result is a documented limitation of the benchmark's fixed-key
+masked capture and a caution that profiling SNR does not guarantee attack SNR. Full
+diagnosis in the supplementary results.
+
+\subsection{E4, E6 (ongoing)}
+E4 (cross-modality EM$\leftrightarrow$power with domain adaptation) requires an external
+power dataset and is in preparation. E6 extends single-coefficient recovery to the full
+$256$-coefficient key.
 
 \section{Countermeasures and Discussion}
-% Why implementation-specific leakage matters for evaluation; limits of masking; guidance.
+Our results argue that implementation-specific leakage must be part of how PQC
+implementations are evaluated: a model or evaluation tuned to a reference intermediate can
+declare an optimised build ``secure'' simply because it is looking at the wrong quantity.
+The \texttt{pqm4} plateau further shows that a Hamming-weight abstraction can cap
+identifiability even when correlation is high. For masking, the key practical lesson is
+that an attack is only as strong as the \emph{weakest} share in the \emph{attack} set.
 
 \section{Related Work}
-% DL-SCA on Kyber is an active area; our contribution is positioned against it, not as "first".
-% - Open EM dataset for ML-KEM (IACR ePrint 2026/1851): the benchmark dataset used here
-%   (reference, pqm4, masked). Position our results against its baselines.
-% - Non-profiled DL on basemul (Ledger Donjon); profiled DL on polynomial multiplication
-%   with coefficient labels (ACM 10.1145/3807506, MLP/CNN/LSTM/Transformer).
-% - Portability: "Enhancing Portability in DL-SCA Against Kyber" (ISPEC 2024,
-%   10.1007/978-981-97-9053-1_9) -- Ablated Multiple Leakage Point Model on pqm4; and
-%   cross-device generalization (PLoS One 2026, pone.0358974). These treat portability as
-%   distribution shift to be ALIGNED.
-% - Masked Kyber768 (mkm4): broken by second-order CPA (Ledger Donjon), i.e. CLASSICAL, not DL.
-%   Profiled DL on masked Kyber exists for other masked implementations (HKL+22; Wang-Brisfors-Dubrova 2023).
-%
-% NOVELTY POSITIONING (our distinct contribution):
-% (1) Leakage-MODEL portability: cross-implementation transfer fails not merely due to
-%     distribution shift but because the exploitable INTERMEDIATE differs -- the reference C
-%     code leaks the Montgomery-reduced product while pqm4/masked leak the raw 32-bit product;
-%     a reference-trained model is effectively blind to pqm4 (corr 0.04 vs 0.70).
-% (2) A profiled DEEP-LEARNING second-order attack on mkm4 (vs the existing classical CPA).
-% (3) An identifiability limit: the Hamming-weight model plateaus (key rank ~190, not 0) on pqm4.
+DL-SCA on Kyber is an active area, and we position our work against it rather than as a
+first. The benchmark EM dataset we use provides the three implementations but, to our
+reading, runs no attacks of its own. Non-profiled DL attacks on \texttt{basemul} and
+profiled DL on polynomial multiplication with coefficient labels are established.
+Portability has been studied---e.g.\ ablated multiple-leakage-point models on \texttt{pqm4}
+and cross-device generalisation---but as a distribution-alignment problem; we instead
+identify a change of leaking \emph{intermediate}. The masked \texttt{mkm4} implementation
+has been broken with classical second-order CPA; profiled DL attacks on masked Kyber exist
+for other masked implementations. Our distinct contributions are the mechanistic
+leakage-model account (C1), its attribution-based confirmation (A1), and the honest
+characterisation of second-order feasibility on the benchmark (C3).
 
 \section{Conclusion}
-% Summary + future work (E4 power, E5 masked full results, E6 full-key recovery).
+We showed that profiled DL-SCA on ML-KEM does not port across implementations because the
+leaked intermediate changes, confirmed this by gradient attribution, bounded the recovery
+achievable on \texttt{pqm4}, and gave an honest account of second-order attacks on the
+masked build. Ongoing work completes cross-modality transfer (E4), the masked DL
+second-order attack (E5), and full-key recovery (E6).
 
 \bibliographystyle{IEEEtran}
 % \bibliography{refs}
