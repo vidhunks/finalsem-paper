@@ -30,8 +30,13 @@ Tp=zload(z,RB+'variable_key/leakages/traces_0.npy').astype(np.float32)   # (1000
 ap=decode(zload(z,RB+'variable_key/metadata/mult_a_0.npy')); bp=decode(zload(z,RB+'variable_key/metadata/mult_b_0.npy'))
 Ta=zload(z,RB+'fixed_key/leakages/traces_0.npy').astype(np.float32)
 aa=decode(zload(z,RB+'fixed_key/metadata/mult_a_0.npy')); ba=decode(zload(z,RB+'fixed_key/metadata/mult_b_0.npy'))
-S=Tp.shape[1]; log('traces',Tp.shape,'fixed key const?',[int(len(np.unique(aa[:,k]))) for k in range(3)])
-truekey=aa[0].copy()   # fixed secret coefficients
+S=Tp.shape[1]
+# auto-detect which operand is the fixed secret in the attack (fixed_key) capture
+av=np.mean([len(np.unique(aa[:,k])) for k in range(NCOEF)]); bv=np.mean([len(np.unique(ba[:,k])) for k in range(NCOEF)])
+if av<=bv: sec_a,know_a='a','b'; known=ba; truekey=aa[0].copy()
+else:      sec_a,know_a='b','a'; known=aa; truekey=ba[0].copy()
+log('traces',Tp.shape,'| mean-uniques a %.1f b %.1f -> secret=%s known=%s'%(av,bv,sec_a,know_a))
+assert (av<=5 or bv<=5),'neither operand is fixed in the attack capture (both vary)'
 
 # ---- locate each coefficient's POI by CPA on profiling ----
 def poi_of(k):
@@ -40,10 +45,11 @@ def poi_of(k):
     seg=Tp[:,lo:hi]; sc=seg-seg.mean(0)
     r=np.abs((sc*m[:,None]).sum(0))/(np.sqrt((sc*sc).sum(0))*np.sqrt((m*m).sum())+1e-9)
     return lo+int(np.argmax(r)), float(r.max())
-pois=[];
+pois=[]; corrs=[]
 for k in range(NCOEF):
-    p,c=poi_of(k); pois.append(p)
-pois=np.array(pois); log('located 256 POIs; median leak corr computed')
+    p,c=poi_of(k); pois.append(p); corrs.append(c)
+pois=np.array(pois); corrs=np.array(corrs)
+log('located 256 POIs | leak-corr median %.3f max %.3f (if ~0, operand decode/POI is wrong)'%(np.median(corrs),corrs.max()))
 def win(T,poi): a=max(0,poi-W//2); return T[:,a:a+W]
 # ---- train coefficient-agnostic model on pooled windows from N_PROF_COEF coefficients ----
 Xs=[]; Ys=[]
@@ -70,12 +76,15 @@ for k in range(NCOEF):
         lp=[]
         for i in range(0,Na,1024): lp.append(torch.log_softmax(m(torch.tensor(Xk[i:i+1024]).unsqueeze(1)),1).numpy())
         lp=np.concatenate(lp)
-    pm=_HW[(np.outer(cand,ba[:,k])%Q)*RINV%Q]      # (Q,Na) predicted HW per candidate
+    pm=_HW[(np.outer(cand,known[:,k])%Q)*RINV%Q]   # (Q,Na) predicted HW per secret candidate
     contrib=lp[np.arange(Na)[None,:],pm]
-    # cumulative GE over trace order (single random order for speed)
-    cum=np.cumsum(contrib,1); r_final=int((cum[:,-1]>cum[truekey[k],-1]).sum())
-    ranks.append(r_final);
-    ttd=next((i+1 for i in range(Na) if (cum[:,i]>cum[truekey[k],i]).sum()==0),-1); ttds.append(ttd)
+    cum=np.cumsum(contrib,1)                        # (Q,Na) cumulative log-prob per candidate
+    rank_curve=(cum>cum[truekey[k]][None,:]).sum(0) # (Na,) rank of true coeff vs #traces (vectorised)
+    r_final=int(rank_curve[-1]); ranks.append(r_final)
+    ttd=-1
+    for idx in np.where(rank_curve==0)[0]:
+        if (rank_curve[idx:]==0).all(): ttd=int(idx)+1; break
+    ttds.append(ttd)
     if r_final==0: recovered+=1
     if k<5 or k%32==0: log('coef %3d: final rank %d, TTD %s'%(k,r_final,ttd))
 ranks=np.array(ranks); ok_ttd=[t for t in ttds if t>0]

@@ -1,0 +1,38 @@
+{
+  "reference_raw_selfeval": {
+    "ge_min": 0.0,
+    "ttd": 862
+  },
+  "zeroshot_ref_raw_on_pqm4": {
+    "ge_min": 488.3,
+    "ttd": -1
+  },
+  "pqm4_n2000": {
+    "scratch_ge_min": 1073.15,
+    "finetune_ge_min": 162.9
+  },
+  "pqm4_n5000": {
+    "scratch_ge_min": 781.4,
+    "finetune_ge_min": 482.95
+  },
+  "pqm4_n10000": {
+    "scratch_ge_min": 165.55,
+    "finetune_ge_min": 430.7
+  },
+  "pqm4_n40000": {
+    "scratch_ge_min": 18.1,
+    "finetune_ge_min": 591.15
+  },
+  "pqm4_reduced_label": {
+    "ge_min": 1285.5,
+    "ttd": -1
+  },
+  "_meta": {
+    "ref_poi": 1676,
+    "pqm4_poi": 2096,
+    "crop_halfwidth": 500,
+    "ref_width": 1000,
+    "pqm4_width": 1000,
+    "minutes": 29.9
+  }
+}
