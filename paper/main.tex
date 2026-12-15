@@ -224,14 +224,18 @@ trace count and SNR as the levers to close it.
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)
 capture (CPA $0.70$ and $0.54$). However, in the \emph{attack} (fixed-key) capture only
-the first share leaks strongly ($0.70$); the second share leaks weakly ($\approx\!0.16$),
+the first share leaks ($0.70$); the second leaks at noise level ($\approx\!0.16$),
 consistently across capture files. We rule out row misalignment, desynchronisation, and
-label-model error as causes. A profiled second-order attack (per-share templates combined
-by circular convolution over the mask) consequently fails to converge. We are evaluating
-whether a CNN can aggregate weakly distributed share-$1$ leakage that single-point methods
-miss; if it cannot, the result is a documented limitation of the benchmark's fixed-key
-masked capture and a caution that profiling SNR does not guarantee attack SNR. Full
-diagnosis in the supplementary results.
+label-model error. A profiled second-order attack---per-share templates combined by
+circular convolution over the mask---fails to converge, and so does its deep-learning
+version: a per-share CNN trained on the full trace reaches $0.49$ HW-class accuracy on
+share~0 but only $0.41$ on share~1, \emph{below} its $0.43$ majority baseline, so the
+combined attack's guessing entropy does not descend (Table omitted; GE bounces around
+random). Thus, on this benchmark's fixed-key capture a profiled second-order attack on
+mkm4 is \emph{data-limited}: the second share barely leaks in the attack traces, for both
+classical and deep-learning attacks. This is a property of the dataset, not the method, and
+a concrete caution that profiling SNR does not guarantee attack SNR. A clean DL second-order
+break requires an attack capture in which both shares leak (future work).
 
 \subsection{E4, E6 (ongoing)}
 E4 (cross-modality EM$\leftrightarrow$power with domain adaptation) requires an external

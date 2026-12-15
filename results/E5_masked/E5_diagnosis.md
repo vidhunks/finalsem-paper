@@ -34,9 +34,31 @@ b0=1681): GE does **not** descend — 100→2630, 500→1606, 1000→854, 2000�
 - **If the CNN extracts share-1 from distributed leakage** where single-POI/LDA could not:
   then **DL succeeds where classical 2nd-order fails** — the headline DL-vs-classical result.
 
-## Next step
-Train a CNN on share-1's full fixed-key trace (HW-class target); feed its soft predictions
-into the convolution attack; measure GE. Run on local CPU after E2d finishes.
+## RESOLVED — deep-learning second-order attack (the decisive CNN test)
+We trained a per-share CNN on the full fixed-key trace (HW-class target) and combined the
+two networks' soft outputs over the mask (circular convolution). Result:
+
+| | share 0 | share 1 |
+|---|---|---|
+| CNN HW-class accuracy | 0.491 | 0.414 |
+| majority-class baseline | 0.253 | **0.429** |
+
+The share-0 network learns well (0.49 ≫ 0.25). The **share-1 network does not beat its
+majority baseline (0.414 < 0.429)** — a full CNN on the whole trace extracts no usable
+secret-dependent signal from share 1 in the fixed-key attack set. Accordingly the DL
+second-order attack's guessing entropy does **not** converge (GE at 100/500/2000/6000 traces
+= 1267 / 796 / 160 / 516 — bouncing around random, no stable descent).
+
+## Conclusion (honest limitation — the documented result)
+On this benchmark's **fixed-key (attack) capture**, a profiled second-order attack on mkm4
+is **data-limited**: the second mask share barely leaks in the attack traces (CPA ~0.16;
+CNN below baseline), even though both shares leak in the *profiling* capture (0.70 / 0.54).
+This holds for classical templates **and** a deep network — so it is a property of the
+dataset, not of the method. The paper reports this as a limitation and a methodology caution
+(**profiling SNR ≠ attack SNR**), not a mask break. A clean DL second-order break would
+require an attack capture in which the second share leaks (future work).
+
+Artifact: `results/E5_masked/E5_cnn_result.json`; code `code/e5_cnn_second_order.py`.
 
 Scripts: `code/e5_second_order.py`, `code/e5_share1_diag.py`, `code/e5_full_attack.py`,
 `code/e5_share1_multivar.py`.

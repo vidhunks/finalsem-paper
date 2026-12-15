@@ -1,0 +1,18 @@
+{
+  "experiment": "E5_cnn_second_order",
+  "true_b0": 1681,
+  "cnn_share0_acc": 0.49133333333333334,
+  "cnn_share0_baseline": 0.25333333333333335,
+  "cnn_share1_acc": 0.41383333333333333,
+  "cnn_share1_baseline": 0.42916666666666664,
+  "attack_GE": {
+    "100": 1267,
+    "250": 940,
+    "500": 796,
+    "1000": 810,
+    "2000": 160,
+    "4000": 536,
+    "6000": 516
+  },
+  "verdict": "converges=DL-breaks-mask; flat=data-limited"
+}
