@@ -25,7 +25,9 @@ correct intermediate restores a usable but bounded $\sim\!9\times$ key-space red
 Gradient-based attribution confirms the mechanism: each trained network localises on
 its implementation-specific leaking sample. Finally, we show that the dataset's
 fixed-key masked capture is data-limited for second-order attacks because the second
-mask share barely leaks in the attack traces. We argue these results have direct
+mask share barely leaks in the attack traces. A single coefficient-agnostic model recovers
+every basemul the acquisition exposes to rank~$1$, so full-key recovery reduces to
+acquisition coverage rather than attack capability. We argue these results have direct
 implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
@@ -50,8 +52,10 @@ we answer at the level of the leaked intermediate. Concretely:
   model trained on it goes blind elsewhere. Gradient attribution confirms the networks key
   on their implementation's leaking sample.
   \item \textbf{C2 (portability, diagnosed and bounded).} We quantify the failure of a
-  reference-trained model on \texttt{pqm4} and the partial recovery obtained with the
-  correct intermediate, including its identifiability ceiling.
+  reference-trained model on \texttt{pqm4}, the partial recovery obtained with the correct
+  (portable) raw-product intermediate, and its predictor-limited ceiling (C4). A controlled
+  transfer study shows the leakage \emph{model}---not a trained attack---is what ports across
+  implementations.
   \item \textbf{C3 (masking).} We give a profiled second-order analysis of the masked
   implementation and an honest account of when it is feasible on the benchmark data.
   \item \textbf{C4 (methodology).} We show the pqm4 guessing-entropy plateau is \emph{not}
@@ -298,8 +302,10 @@ characterisation of second-order feasibility on the benchmark (C3).
 We showed that profiled DL-SCA on ML-KEM does not port across implementations because the
 leaked intermediate changes, confirmed this by gradient attribution, bounded the recovery
 achievable on \texttt{pqm4}, and gave an honest account of second-order attacks on the
-masked build. Ongoing work completes cross-modality transfer (E4), the masked DL
-second-order attack (E5), and full-key recovery (E6).
+masked build. We further showed that a single coefficient-agnostic model recovers every
+basemul the acquisition exposes, reducing full-key recovery to acquisition coverage. Ongoing
+work extends the study to cross-modality (EM$\leftrightarrow$power) transfer on the same
+operation (E4).
 
 \begin{thebibliography}{9}
 \bibitem{fips203} National Institute of Standards and Technology,
