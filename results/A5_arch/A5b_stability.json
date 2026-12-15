@@ -1,0 +1,52 @@
+{
+  "seeds": [
+    {
+      "seed": 0,
+      "ge_min": 155.15,
+      "ge_at_1k": 178.075,
+      "ge_at_5k": 171.65,
+      "ge_final": 163.0,
+      "ttd": -1
+    },
+    {
+      "seed": 1,
+      "ge_min": 276.875,
+      "ge_at_1k": 285.1,
+      "ge_at_5k": 308.875,
+      "ge_final": 278.0,
+      "ttd": -1
+    },
+    {
+      "seed": 2,
+      "ge_min": 170.25,
+      "ge_at_1k": 195.7,
+      "ge_at_5k": 187.925,
+      "ge_final": 211.0,
+      "ttd": -1
+    },
+    {
+      "seed": 3,
+      "ge_min": 425.35,
+      "ge_at_1k": 456.675,
+      "ge_at_5k": 443.95,
+      "ge_final": 436.0,
+      "ttd": -1
+    },
+    {
+      "seed": 4,
+      "ge_min": 222.125,
+      "ge_at_1k": 284.125,
+      "ge_at_5k": 254.6,
+      "ge_final": 258.6,
+      "ttd": -1
+    }
+  ],
+  "true_a": 679,
+  "n_attack": 20000,
+  "ge_final_mean": 269.32,
+  "ge_final_std": 92.38792994758569,
+  "ge_min_mean": 249.95,
+  "n_recovered_ttd": 0,
+  "device": "cuda",
+  "minutes": 8.1
+}

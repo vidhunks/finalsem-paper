@@ -1,0 +1,12 @@
+{
+  "cnn_base": 19.45,
+  "cnn_big": 188.5,
+  "mlp": 146.85,
+  "ensemble3_cnn": 111.45,
+  "_meta": {
+    "true_a": 679,
+    "hw_plateau_ref": 190,
+    "device": "cuda",
+    "minutes": 6.3
+  }
+}
