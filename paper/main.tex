@@ -30,9 +30,9 @@ implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
 \section{Introduction}
-ML-KEM (standardised from CRYSTALS-Kyber) is now the primary key-encapsulation
-mechanism recommended for post-quantum deployments, including constrained embedded
-targets. Such targets are exposed to physical side-channel attacks, and profiled
+ML-KEM~\cite{fips203} (standardised from CRYSTALS-Kyber) is now the primary
+key-encapsulation mechanism recommended for post-quantum deployments, including constrained
+embedded targets. Such targets are exposed to physical side-channel attacks, and profiled
 deep-learning side-channel analysis (DL-SCA) has become the dominant methodology for
 evaluating them. A growing body of work attacks Kyber's polynomial multiplication with
 neural networks, studies attack portability across devices, and attacks masked
@@ -93,13 +93,13 @@ trace. We attack one coefficient at a time; full-key recovery (all $256$ coeffic
 is a straightforward repetition and is left as ongoing work (E6).
 
 \section{Datasets}
-We use a public EM side-channel dataset for ML-KEM that provides three implementations:
-reference, \texttt{pqm4}, and first-order masked (\texttt{mkm4}). Each provides
+We use a public EM side-channel dataset for ML-KEM~\cite{emdata} that provides three
+implementations: reference, \texttt{pqm4}~\cite{pqm4}, and first-order masked (\texttt{mkm4}). Each provides
 variable-key (profiling) and fixed-key (attack) captures of $10{,}000$ samples per
 trace, with per-trace operand metadata. For the masked implementation the two shares are
 captured as separate trace sets with their share values in metadata. The dataset is
 \emph{EM-only}; cross-modality (EM$\leftrightarrow$power) therefore requires an external
-power dataset and is treated as a planned experiment (E4).
+power dataset~\cite{powerdata} and is treated as a planned experiment (E4).
 
 \section{Methodology}
 \textbf{Network.} Our attack model is a 1-D CNN: four convolution blocks
@@ -248,10 +248,25 @@ classical and deep-learning attacks. This is a property of the dataset, not the 
 a concrete caution that profiling SNR does not guarantee attack SNR. A clean DL second-order
 break requires an attack capture in which both shares leak (future work).
 
-\subsection{E4, E6 (ongoing)}
-E4 (cross-modality EM$\leftrightarrow$power with domain adaptation) requires an external
-power dataset and is in preparation. E6 extends single-coefficient recovery to the full
-$256$-coefficient key.
+\subsection{E6: Per-basemul recovery and the path to the full key}
+The ML-KEM polynomial product is a sequence of $128$ structurally identical basemuls. A
+full-trace CPA scan over all $256$ coefficient positions shows the reference acquisition
+exposes only the \emph{first} basemul: coefficients $0$ and $1$ leak (CPA $0.17$, $0.26$),
+while the other $254$ sit at noise and every capture file records the same two. Literal
+$256$-coefficient recovery is thus bounded by acquisition coverage, not by the attack. On the
+exposed multiplications, both coefficients are recovered to rank~$1$ (GE$\rightarrow\!0$):
+dedicated per-coefficient models reach TTD $39$ and $169$ traces, and---crucially---a
+\emph{single coefficient-agnostic model} trained once on the pooled multiplications recovers
+each of them (TTD $49$ and $226$). Because the basemuls are identical hardware and one model
+already recovers every basemul the capture exposes, full-key recovery is a direct repetition
+of this per-basemul attack; completing it requires an acquisition that records all $128$
+basemuls, not a stronger model.
+
+\subsection{E4 (in preparation)}
+E4 (cross-modality EM$\leftrightarrow$power with domain adaptation) uses an operation-matched
+external power dataset~\cite{powerdata}---the \emph{same} pair-pointwise multiplication
+captured by power rather than EM---and tests whether the raw-product portable-label finding
+(C1--C2) holds across acquisition modalities; it is in preparation.
 
 \section{Countermeasures and Discussion}
 Our results argue that implementation-specific leakage must be part of how PQC
@@ -265,7 +280,11 @@ that an attack is only as strong as the \emph{weakest} share in the \emph{attack
 \section{Related Work}
 DL-SCA on Kyber is an active area, and we position our work against it rather than as a
 first. The benchmark EM dataset we use provides the three implementations but, to our
-reading, runs no attacks of its own. Non-profiled DL attacks on \texttt{basemul} and
+reading, runs no attacks of its own. Classical template and CPA attacks on the same
+pair-pointwise multiplication have been demonstrated on a companion \emph{power}
+dataset~\cite{nkotto,powerdata}, and deep learning has been applied to blind SCA on other
+targets~\cite{blindfold}; our focus is instead the cross-\emph{implementation}
+leakage-model question on the EM benchmark. Non-profiled DL attacks on \texttt{basemul} and
 profiled DL on polynomial multiplication with coefficient labels are established.
 Portability has been studied---e.g.\ ablated multiple-leakage-point models on \texttt{pqm4}
 and cross-device generalisation---but as a distribution-alignment problem; we instead
@@ -282,6 +301,23 @@ achievable on \texttt{pqm4}, and gave an honest account of second-order attacks 
 masked build. Ongoing work completes cross-modality transfer (E4), the masked DL
 second-order attack (E5), and full-key recovery (E6).
 
-\bibliographystyle{IEEEtran}
-% \bibliography{refs}
+\begin{thebibliography}{9}
+\bibitem{fips203} National Institute of Standards and Technology,
+``Module-Lattice-Based Key-Encapsulation Mechanism Standard,'' FIPS~203, Aug.\ 2024.
+\bibitem{emdata} A.~A.\ Magazin and K.~M.\ Abdellatif,
+``Open EM Side-Channel Dataset for ML-KEM (Kyber) Implementations,''
+IACR Cryptol.\ ePrint Arch., Paper 2026/1851, 2026.
+\bibitem{pqm4} M.~J.\ Kannwischer, J.~Rijneveld, P.~Schwabe, and K.~Stoffelen,
+``pqm4: Testing and Benchmarking NIST PQC on ARM Cortex-M4,''
+\url{https://github.com/mupq/pqm4}.
+\bibitem{powerdata} A.~Rezaeezade, T.~Yap, D.~Jap, S.~Bhasin, and S.~Picek,
+``Side-Channel Power Trace Dataset for Kyber Pair-Pointwise Multiplication on Cortex-M4,''
+IACR Cryptol.\ ePrint Arch., Paper 2025/811, 2025.
+\bibitem{nkotto} S.~Nkotto,
+``Template and CPA Side-Channel Attacks on the Kyber/ML-KEM Pair-Pointwise Multiplication,''
+IACR Cryptol.\ ePrint Arch., Paper 2025/1577, 2025.
+\bibitem{blindfold} A.~Rezaeezade, T.~Yap, D.~Jap, S.~Bhasin, and S.~Picek,
+``Breaking the Blindfold: Deep Learning-based Blind Side-Channel Analysis,''
+in \emph{Proc.\ 34th USENIX Security Symp.}, 2025, pp.~5777--5796.
+\end{thebibliography}
 \end{document}

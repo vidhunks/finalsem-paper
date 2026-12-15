@@ -1,0 +1,39 @@
+{
+  "exposed_multiplications": [
+    0,
+    1
+  ],
+  "n_exposed": 2,
+  "dedicated": {
+    "0": {
+      "true": 1026,
+      "poi": 6676,
+      "cpa": 0.174,
+      "ge_final": 0.0,
+      "ttd": 39,
+      "model": "dedicated"
+    },
+    "1": {
+      "true": 493,
+      "poi": 3320,
+      "cpa": 0.264,
+      "ge_final": 0.0,
+      "ttd": 169,
+      "model": "dedicated"
+    }
+  },
+  "agnostic_single_model": {
+    "0": {
+      "ge_final": 0.0,
+      "ttd": 49
+    },
+    "1": {
+      "ge_final": 0.0,
+      "ttd": 226
+    }
+  },
+  "n_recovered_dedicated": 2,
+  "n_recovered_agnostic": 2,
+  "note": "Capture exposes only the first basemul of the polynomial product. Each exposed multiplication is structurally identical; full 256-coef key recovery is a repetition of this per-basemul attack, bounded by capture coverage (here: the first basemul).",
+  "minutes": 11.0
+}
