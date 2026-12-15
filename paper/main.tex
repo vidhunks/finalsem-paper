@@ -166,7 +166,12 @@ $1$). Retraining \texttt{pqm4} with the correct raw-product label drives GE from
 a minimum of $176$ (Table~\ref{tab:e3}); a scaled run ($40{,}000$ profiling) reaches
 $190$ for coefficient $0$. This is a useful $\sim\!9\times$ reduction relative to random,
 but it does \emph{not} converge to rank $1$: an independent Gaussian template reproduces
-the same plateau. We analyse its cause in A4.
+the same plateau. We analyse its cause in A4. A controlled transfer study (A2) completes the
+picture: zero-shot reuse of the reference model on \texttt{pqm4} fails (GE~$488$), the
+reference-specific reduced-product label fails entirely on \texttt{pqm4} (GE~$1285$), but
+fine-tuning with the portable raw-product label gives a large warm start when \texttt{pqm4}
+data is scarce (GE~$163$ vs.\ $1073$ from scratch at $2{,}000$ profiling traces). The leakage
+\emph{model} is thus portable across implementations even though a trained attack is not.
 \begin{table}[t]\centering
 \caption{E3: \texttt{pqm4} with the correct raw-product leakage model.}
 \label{tab:e3}
@@ -216,7 +221,13 @@ label per trace) and rank candidates. For all three labels the oracle reaches ra
 traces exactly \emph{one} candidate---the true key---is consistent. The HW label therefore
 fully identifies the key; the plateau is a predictor-accuracy/SNR limit, not an
 identifiability ceiling. Consistent with this, the $256$-class value model overfits pqm4
-and does not beat the plateau. We further note that i.i.d.\ prediction noise would still
+and does not beat the plateau, and an architecture/ensemble sweep (A5) confirms the ceiling
+is robust: across a larger CNN, an MLP, a $3$-model ensemble, and five random seeds of the
+base CNN, none recovers the key (final GE $269\pm92$, no TTD). We caution that the
+\emph{minimum} of the guessing-entropy curve is a misleading statistic for a marginal
+attack---it catches transient dips (one seed read as GE~$19$ smoothed to $\approx\!155$ with
+more rank orderings and never recovered); throughout we therefore report GE at the full
+attack-trace count and TTD. We further note that i.i.d.\ prediction noise would still
 accumulate to rank~$1$, so the stable floor implies the network's errors are
 \emph{structured} (operand-correlated) rather than random---pointing to predictor quality,
 trace count and SNR as the levers to close it.
