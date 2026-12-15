@@ -52,8 +52,8 @@ def cpa(Tsc,tn,labelvec):
 if __name__=='__main__':
     t0=time.time(); zpath=get_zip(); log('zip',zpath,'%.2f GB'%(os.path.getsize(zpath)/1e9))
     # ---- pass 1: leakage characterisation on a small subset ----
-    T,V=load(zpath, 3000); S=T.shape[1]; log('subset',T.shape,'nonces',V.shape)
-    Tsc=T-T.mean(0,keepdims=True); tn=np.sqrt((Tsc*Tsc).sum(0))+1e-9
+    T,V=load(zpath, 15000); S=T.shape[1]; log('loaded',T.shape,'nonces',V.shape)
+    Tsc=T[:3000]-T[:3000].mean(0,keepdims=True); tn=np.sqrt((Tsc*Tsc).sum(0))+1e-9  # CPA on first 3000
     # operands: 2 bytes each -> 16-bit coefficient (mod q). cols: [0,1]=key a, [2,3]=input b, [4,5]=output
     a=(V[:,0]|(V[:,1]<<8))%Q; b=(V[:,2]|(V[:,3]<<8))%Q
     out=(V[:,4]|(V[:,5]<<8))
@@ -63,7 +63,7 @@ if __name__=='__main__':
     cand_labels={'reduced_fqmul':red,'raw_hi16':raw,'operand_b':opb,'operand_a(secret)':opa,'output':outhw}
     chars={}
     for nm,lv in cand_labels.items():
-        r=cpa(Tsc,tn,lv); chars[nm]={'max_cpa':round(float(r.max()),3),'poi':int(np.argmax(r))}
+        r=cpa(Tsc,tn,lv[:3000]); chars[nm]={'max_cpa':round(float(r.max()),3),'poi':int(np.argmax(r))}
         log('label %-18s max|CPA| %.3f @ POI %d'%(nm,r.max(),int(np.argmax(r))))
     # choose the secret-dependent attack label: prefer reduced if it leaks, else raw
     atk='reduced_fqmul' if chars['reduced_fqmul']['max_cpa']>=chars['raw_hi16']['max_cpa'] else 'raw_hi16'
@@ -79,7 +79,7 @@ if __name__=='__main__':
            # candidates span more classes than the fixed-key training labels, so fix the width
     # profiling: this subset's traces (variable a,b). Attack: hold out a fixed-a subset by resampling.
     # Here a,b both vary; we do a standard profiled attack: train on 2400, attack on 600 using known b.
-    ntr=2400; mu=Tp[:ntr].mean(0,keepdims=True); sd=Tp[:ntr].std(0,keepdims=True)+1e-8
+    ntr=11000; mu=Tp[:ntr].mean(0,keepdims=True); sd=Tp[:ntr].std(0,keepdims=True)+1e-8
     Xtr=((Tp[:ntr]-mu)/sd).astype(np.float32); Ytr=lab(a[:ntr],b[:ntr]).astype(np.int64)
     Xat=((Tp[ntr:]-mu)/sd).astype(np.float32); aat=a[ntr:]; bat=b[ntr:]
     def blk(ci,co,k): return nn.Sequential(nn.Conv1d(ci,co,k,padding=k//2),nn.BatchNorm1d(co),nn.ReLU(),nn.AvgPool1d(2))
