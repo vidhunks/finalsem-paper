@@ -75,7 +75,8 @@ if __name__=='__main__':
     def lab(aa,bb):
         p=aa.astype(np.int64)*bb.astype(np.int64)
         return _HW[(p%Q)*RINV%Q] if atk=='reduced_fqmul' else _HW[((p)&0xFFFFFFFF)>>16 & 0xFFFF]
-    NC=int(max(lab(a,b)))+1
+    NC=17  # full HW range of a 16-bit intermediate (covers reduced 0..12 and raw-hi16); attack
+           # candidates span more classes than the fixed-key training labels, so fix the width
     # profiling: this subset's traces (variable a,b). Attack: hold out a fixed-a subset by resampling.
     # Here a,b both vary; we do a standard profiled attack: train on 2400, attack on 600 using known b.
     ntr=2400; mu=Tp[:ntr].mean(0,keepdims=True); sd=Tp[:ntr].std(0,keepdims=True)+1e-8
@@ -105,7 +106,7 @@ if __name__=='__main__':
         if (g[idx:]<=0.5).all(): ttd=int(idx)+1; break
     res={'modality':'power','operation':'reference pair-pointwise multiplication',
          'leakage_characterization':chars,'attack_label':atk,'poi':poi,'classes':NC,
-         'n_profile':ntr,'n_attack':Na,'ge_final':round(float(g[-1]),2),'ttd':ttd,'device':dev,
+         'true_a':truea,'n_profile':ntr,'n_attack':Na,'ge_final':round(float(g[-1]),2),'ttd':ttd,'device':dev,
          'cross_modality_note':'EM reference leaks the reduced (Montgomery) product at CPA 0.41; '
             'this run reports which intermediate leaks on POWER for the same operation.',
          'minutes':round((time.time()-t0)/60,1)}
