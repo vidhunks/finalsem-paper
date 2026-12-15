@@ -57,7 +57,7 @@ t0=time.time(); res={}
 RXp,Rap,Rbp,RXa,Rba,Rta=load(REF,40000)
 RXp=crop(RXp,REF_POI); RXa=crop(RXa,REF_POI); RXp,RXa=norm(RXp,RXa)
 w=RXp.shape[1]
-ref_raw=build(w).to(dev); ref_raw(torch.zeros(2,w)); train(ref_raw,RXp,lab_raw(Rap,Rbp),20)
+ref_raw=build(w).to(dev); ref_raw(torch.zeros(2,1,w)); train(ref_raw,RXp,lab_raw(Rap,Rbp),20)
 g,t=evalge(ref_raw,RXa,Rba,Rta,lab_raw); res['reference_raw_selfeval']={'ge_min':float(g.min()),'ttd':t}
 log('reference raw model self-GE min %.1f ttd %d'%(g.min(),t))
 import copy; ref_state=copy.deepcopy(ref_raw.state_dict())
@@ -81,18 +81,18 @@ for n in [2000,5000,10000,40000]:
     idx=np.random.permutation(len(PXp))[:n]
     Xn,yn=PXp[idx],lab_raw(Pap[idx],Pbp[idx])
     # scratch
-    ms=build(wp).to(dev); ms(torch.zeros(2,wp)); train(ms,Xn,yn,15)
+    ms=build(wp).to(dev); ms(torch.zeros(2,1,wp)); train(ms,Xn,yn,15)
     gs,ts=evalge(ms,PXa,Pba,Pta,lab_raw)
     # fine-tuned from reference (if width matches)
     gf=None
     if wp==w:
-        mf=build(wp).to(dev); mf(torch.zeros(2,wp)); mf.load_state_dict(ref_state); train(mf,Xn,yn,15,lr=5e-4)
+        mf=build(wp).to(dev); mf(torch.zeros(2,1,wp)); mf.load_state_dict(ref_state); train(mf,Xn,yn,15,lr=5e-4)
         gf,tf=evalge(mf,PXa,Pba,Pta,lab_raw)
     res['pqm4_n%d'%n]={'scratch_ge_min':float(gs.min()),'finetune_ge_min':(float(gf.min()) if gf is not None else None)}
     log('pqm4 n=%d: scratch GE %.1f | finetune GE %s'%(n,gs.min(),('%.1f'%gf.min() if gf is not None else 'n/a')))
 
 # reduced-label baseline on pqm4 (should fail - no signal)
-mr=build(wp).to(dev); mr(torch.zeros(2,wp)); train(mr,PXp,lab_red(Pap,Pbp),15)
+mr=build(wp).to(dev); mr(torch.zeros(2,1,wp)); train(mr,PXp,lab_red(Pap,Pbp),15)
 gr,tr=evalge(mr,PXa,Pba,Pta,lab_red); res['pqm4_reduced_label']={'ge_min':float(gr.min()),'ttd':tr}
 log('pqm4 REDUCED-label (should fail): GE min %.1f'%gr.min())
 
