@@ -43,10 +43,12 @@ Our contribution is deliberately narrow and mechanistic rather than a claim of
 firsts. We ask \emph{why} a profiled model fails to carry across implementations, and
 we answer at the level of the leaked intermediate. Concretely:
 \begin{itemize}
-  \item \textbf{C1 (leakage-model mismatch).} We show that the reference implementation
-  leaks the Montgomery-reduced product while the optimised \texttt{pqm4} and masked
-  builds leak the raw $32$-bit product, and we confirm with gradient attribution that
-  the trained networks key on these different physical samples.
+  \item \textbf{C1 (leakage-model mismatch).} We show that the Montgomery-reduced product
+  leaks \emph{only} on the reference implementation (CPA $0.41$ vs.\ $\approx\!0.04$ on
+  \texttt{pqm4} and the masked shares), whereas the raw $32$-bit product leaks on \emph{all}
+  implementations ($0.32$--$0.69$). The reduced-product label is thus reference-specific; a
+  model trained on it goes blind elsewhere. Gradient attribution confirms the networks key
+  on their implementation's leaking sample.
   \item \textbf{C2 (portability, diagnosed and bounded).} We quantify the failure of a
   reference-trained model on \texttt{pqm4} and the partial recovery obtained with the
   correct intermediate, including its identifiability ceiling.
@@ -182,6 +184,14 @@ Run & GE first & GE min & TTD \\
 \includegraphics[width=\linewidth]{../results/E3_pqm4/E2c_plateau.png}
 \caption{E3: \texttt{pqm4} guessing entropy plateaus above rank $1$ (CNN and template agree).}
 \label{fig:e3}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../results/C1_leakage/C1_leakage_heatmap.png}
+\caption{C1: max $|$CPA$|$ of each candidate intermediate per implementation. The reduced
+product (fqmul) leaks only on the reference; the raw product leaks on all. ($operand\_b$ is
+a secret-independent baseline.)}
+\label{fig:c1}
 \end{figure}
 
 \subsection{A1: Leakage attribution}

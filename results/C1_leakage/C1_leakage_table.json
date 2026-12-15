@@ -1,0 +1,26 @@
+{
+  "reference": {
+    "reduced_fqmul_HW": 0.411,
+    "raw_hi16_HW": 0.617,
+    "raw_hi20_byte_HW": 0.601,
+    "operand_b_HW": 0.574
+  },
+  "pqm4": {
+    "reduced_fqmul_HW": 0.04,
+    "raw_hi16_HW": 0.317,
+    "raw_hi20_byte_HW": 0.316,
+    "operand_b_HW": 0.371
+  },
+  "masked_share0": {
+    "reduced_fqmul_HW": 0.04,
+    "raw_hi16_HW": 0.691,
+    "raw_hi20_byte_HW": 0.694,
+    "operand_b_HW": 0.652
+  },
+  "masked_share1": {
+    "reduced_fqmul_HW": 0.042,
+    "raw_hi16_HW": 0.545,
+    "raw_hi20_byte_HW": 0.538,
+    "operand_b_HW": 0.465
+  }
+}
