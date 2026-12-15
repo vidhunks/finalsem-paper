@@ -1,0 +1,37 @@
+{
+  "modality": "power",
+  "operation": "reference pair-pointwise multiplication",
+  "leakage_characterization": {
+    "reduced_fqmul": {
+      "max_cpa": 0.236,
+      "poi": 16599
+    },
+    "raw_hi16": {
+      "max_cpa": 0.363,
+      "poi": 30834
+    },
+    "operand_b": {
+      "max_cpa": 0.318,
+      "poi": 31655
+    },
+    "operand_a(secret)": {
+      "max_cpa": 0.0,
+      "poi": 0
+    },
+    "output": {
+      "max_cpa": 0.978,
+      "poi": 14157
+    }
+  },
+  "attack_label": "raw_hi16",
+  "poi": 30834,
+  "classes": 17,
+  "true_a": 558,
+  "n_profile": 11000,
+  "n_attack": 4000,
+  "ge_final": 7.0,
+  "ttd": -1,
+  "device": "cpu",
+  "cross_modality_note": "EM reference leaks the reduced (Montgomery) product at CPA 0.41; this run reports which intermediate leaks on POWER for the same operation.",
+  "minutes": 2.8
+}

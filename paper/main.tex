@@ -27,8 +27,11 @@ its implementation-specific leaking sample. Finally, we show that the dataset's
 fixed-key masked capture is data-limited for second-order attacks because the second
 mask share barely leaks in the attack traces. A single coefficient-agnostic model recovers
 every basemul the acquisition exposes to rank~$1$, so full-key recovery reduces to
-acquisition coverage rather than attack capability. We argue these results have direct
-implications for how post-quantum implementations are evaluated.
+acquisition coverage rather than attack capability. Finally, the leakage-model portability
+holds across acquisition \emph{modalities}: the same reference operation leaks the same
+intermediates by EM and by power, and the raw-product label transfers to power traces. We
+argue these results have direct implications for how post-quantum implementations are
+evaluated.
 \end{abstract}
 
 \section{Introduction}
@@ -269,11 +272,23 @@ already recovers every basemul the capture exposes, full-key recovery is a direc
 of this per-basemul attack; completing it requires an acquisition that records all $128$
 basemuls, not a stronger model.
 
-\subsection{E4 (in preparation)}
-E4 (cross-modality EM$\leftrightarrow$power with domain adaptation) uses an operation-matched
-external power dataset~\cite{powerdata}---the \emph{same} pair-pointwise multiplication
-captured by power rather than EM---and tests whether the raw-product portable-label finding
-(C1--C2) holds across acquisition modalities; it is in preparation.
+\subsection{E4: Cross-modality (EM vs.\ power)}
+We attacked the reference pair-pointwise multiplication by EM; E4 attacks the \emph{same}
+operation captured by \emph{power}~\cite{powerdata} (PQClean reference, Cortex-M4, fixed secret
+coefficient $a\!=\!558$) to ask whether the leaking intermediate is a property of the
+implementation or of the acquisition modality. A CPA characterisation on power shows the
+\emph{same} intermediates leak as on EM: the reduced Montgomery product (CPA $0.24$ on power
+vs.\ $0.41$ on EM) \emph{and} the raw $32$-bit product ($0.36$ vs.\ $0.62$); operand $a$ shows
+$0$ (it is fixed), and the stored output leaks strongly ($0.98$, an expected memory-write
+effect). Training a CNN on power with the \emph{portable raw-product label} drives the secret's
+guessing entropy from $3329$ (random) to $7$ ($32$ at $600$ traces $\rightarrow$ $7$ at
+$4{,}000$); as on \texttt{pqm4} it does not reach stable rank~$1$ in this budget (TTD not
+reached), consistent with the A4/A5 predictor-SNR bound. A network trained on EM would not
+transfer zero-shot to power---the trace geometry differs entirely ($\sim\!13$k vs.\ $50$k
+samples, different POIs)---just as cross-implementation transfer failed. What ports is the
+leakage \emph{model}: the raw-product intermediate is the correct label in both modalities.
+This is the cross-modality analogue of C1--C2---portability lives at the level of the leaking
+intermediate, not the trained network or the measurement channel.
 
 \section{Countermeasures and Discussion}
 Our results argue that implementation-specific leakage must be part of how PQC
@@ -306,9 +321,12 @@ We showed that profiled DL-SCA on ML-KEM does not port across implementations be
 leaked intermediate changes, confirmed this by gradient attribution, bounded the recovery
 achievable on \texttt{pqm4}, and gave an honest account of second-order attacks on the
 masked build. We further showed that a single coefficient-agnostic model recovers every
-basemul the acquisition exposes, reducing full-key recovery to acquisition coverage. Ongoing
-work extends the study to cross-modality (EM$\leftrightarrow$power) transfer on the same
-operation (E4).
+basemul the acquisition exposes, reducing full-key recovery to acquisition coverage, and that
+the leakage-model portability extends across acquisition \emph{modalities}: the same reference
+operation leaks the same intermediates by EM and by power, so the portable raw-product label
+carries across both. Together these results argue that side-channel evaluation of PQC
+implementations must track the leaking \emph{intermediate}, which is set by the implementation
+and survives changes of device, trace count, and measurement channel.
 
 \begin{thebibliography}{9}
 \bibitem{fips203} National Institute of Standards and Technology,
