@@ -367,16 +367,23 @@ first. The benchmark EM dataset we use provides the three implementations but, t
 reading, runs no attacks of its own. Classical template and CPA attacks on the same
 pair-pointwise multiplication have been demonstrated on a companion \emph{power}
 dataset~\cite{nkotto,powerdata}, and deep learning has been applied to blind SCA on other
-targets~\cite{blindfold}; our focus is instead the cross-\emph{implementation}
-leakage-model question on the EM benchmark. Non-profiled DL attacks on \texttt{basemul} and
-profiled DL on polynomial multiplication with coefficient labels are established.
-Portability has been studied---e.g.\ ablated multiple-leakage-point models on \texttt{pqm4}
-and cross-device generalisation---but as a distribution-alignment problem; we instead
-identify a change of leaking \emph{intermediate}. The masked \texttt{mkm4} implementation
-has been broken with classical second-order CPA; profiled DL attacks on masked Kyber exist
-for other masked implementations. Our distinct contributions are the mechanistic
-leakage-model account (C1), its attribution-based confirmation (A1), and the honest
-characterisation of second-order feasibility on the benchmark (C3).
+targets~\cite{blindfold}. Recent work attacks Kyber by other vectors and threat models:
+non-profiled incremental DL recovers the full key from Fujisaki--Okamoto re-encryption
+leakage under chosen ciphertexts~\cite{npdla}; cross-device DL performs single-trace
+\emph{message} recovery and characterises frequency-band leakage~\cite{crossdev};
+profiling-device-free SASCA uses adversarial domain adaptation between the NTT and the
+INTT~\cite{sasca}; and masked \emph{hardware} Kyber has been broken by profiled
+SCA~\cite{maskedhw}. These establish that DL-SCA, cross-device analysis, transfer and domain
+adaptation, masked-Kyber attacks, and full-key recovery all pre-exist, so we claim none as a
+first. Our focus is orthogonal and mechanistic: on the EM benchmark's pair-pointwise
+multiplication we show that \emph{which} intermediate leaks is set by the implementation's
+computational representation, that this determines cross-implementation portability, and that
+the resulting \texttt{pqm4} plateau is a predictor-accuracy/SNR limit rather than an
+identifiability ceiling. The masked \texttt{mkm4} build has also been broken with classical
+second-order CPA; our contribution there is an honest characterisation of second-order
+feasibility on this benchmark's attack capture. Our distinct contributions are thus the
+mechanistic leakage-model account (C1), its attribution-based confirmation (A1, A7), and the
+predictor-limited analysis of the plateau (A4, A6).
 
 \section{Conclusion}
 We showed that profiled DL-SCA on ML-KEM does not port across implementations because the
@@ -408,5 +415,19 @@ IACR Cryptol.\ ePrint Arch., Paper 2025/1577, 2025.
 \bibitem{blindfold} A.~Rezaeezade, T.~Yap, D.~Jap, S.~Bhasin, and S.~Picek,
 ``Breaking the Blindfold: Deep Learning-based Blind Side-Channel Analysis,''
 in \emph{Proc.\ 34th USENIX Security Symp.}, 2025, pp.~5777--5796.
+\bibitem{npdla} Y.~Li, Y.~Guo, X.~Cong, J.~Zhu, C.~Ge, and Z.~Qin,
+``Nonprofiled Incremental Learning-Based Side-Channel Attack on Lattice-Based KEMs:
+The Case Study of Kyber,'' \emph{IEEE Trans.\ Comput.-Aided Design Integr.\ Circuits Syst.},
+vol.~45, no.~5, 2026.
+\bibitem{crossdev} C.-W.\ Kuo, Y.-I.\ Hung, and K.-L.\ Lin,
+``Deep-Learning Side-Channel Analysis of Embedded ML-KEM: Single-Trace Message Recovery,
+Cross-Device Generalization, and Frequency-Band Leakage Characterization,''
+\emph{PLOS ONE}, vol.~21, 2026, Art.\ e0358974.
+\bibitem{sasca} Y.~Wang,
+``Profiling-Device-Free SASCA Framework for ML-KEM,''
+IACR Cryptol.\ ePrint Arch., Paper 2026/981, 2026.
+\bibitem{maskedhw} Y.~Ji and E.~Dubrova,
+``A Side-Channel Attack on a Masked Hardware Implementation of CRYSTALS-Kyber,''
+\emph{J.\ Cryptogr.\ Eng.}, vol.~15, 2025.
 \end{thebibliography}
 \end{document}
