@@ -317,6 +317,27 @@ rank-$1$ recovery when the learned predictor is inaccurate---even though, as A4 
 information to recover the key is present. For masking, the key practical lesson is
 that an attack is only as strong as the \emph{weakest} share in the \emph{attack} set.
 
+\section{Limitations and Future Work}
+We state the boundaries of our evidence explicitly, as each is a boundary a deployment
+evaluator must respect and a concrete direction for follow-up work.
+\textbf{Single device and session.} All EM results derive from one device and acquisition
+campaign in the benchmark dataset; we do not evaluate cross-device, cross-compiler,
+cross-frequency, or cross-session robustness, which would require new measurements. Whether
+the identified leaking intermediate is stable under such operational shifts is an open
+question.
+\textbf{Coverage of the polynomial product.} The capture exposes only the first
+\texttt{basemul} (coefficients $0$ and $1$). We recover every coefficient the acquisition
+exposes and argue (E6) that full-key recovery is a repetition of an identical
+per-\texttt{basemul} attack, but we do not demonstrate recovery of all $256$ coefficients;
+that requires an acquisition covering all $128$ \texttt{basemul}s.
+\textbf{Masking.} The masked benchmark's second share barely leaks in the \emph{attack}
+capture (E5), so our second-order result characterises that dataset's data limitation rather
+than making a general claim about first-order masking's robustness; settling second-order
+feasibility needs a capture in which both shares leak.
+\textbf{Cross-modality.} Our EM$\leftrightarrow$power evidence (E4) shows the leakage
+\emph{model} ports across modalities, not that a trained network transfers zero-shot; the
+trace geometries differ and we claim no zero-shot cross-modality transfer.
+
 \section{Related Work}
 DL-SCA on Kyber is an active area, and we position our work against it rather than as a
 first. The benchmark EM dataset we use provides the three implementations but, to our
