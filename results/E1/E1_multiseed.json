@@ -1,0 +1,69 @@
+{
+  "experiment": "E1_multiseed",
+  "coefficient": 0,
+  "true_a0": 1026,
+  "label": "HW(fqmul(a0,b0))",
+  "n_profile": 40000,
+  "n_attack": 5000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "epochs": 30,
+  "per_seed": [
+    {
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_first_crossing": 14,
+      "ttd_stable": 14
+    },
+    {
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_first_crossing": 12,
+      "ttd_stable": 12
+    },
+    {
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_first_crossing": 9,
+      "ttd_stable": 9
+    },
+    {
+      "seed": 3,
+      "ge_final": 0.0,
+      "ttd_first_crossing": 14,
+      "ttd_stable": 14
+    },
+    {
+      "seed": 4,
+      "ge_final": 0.0,
+      "ttd_first_crossing": 11,
+      "ttd_stable": 11
+    }
+  ],
+  "ttd_stable": {
+    "mean": 12.0,
+    "std": 1.9,
+    "min": 9,
+    "max": 14,
+    "n_recovered": 5,
+    "n_seeds": 5
+  },
+  "ttd_first_crossing": {
+    "mean": 12.0,
+    "std": 1.9,
+    "min": 9,
+    "max": 14,
+    "n_recovered": 5
+  },
+  "ge_final": {
+    "mean": 0.0,
+    "std": 0.0
+  },
+  "note": "Stable TTD equals first-crossing TTD in all 5 seeds, so the reference GE curve is clean at disclosure: the original single-seed 12 is the robust multi-seed mean (12.0+/-1.9, range 9-14), not an artifact. E6's per-coefficient TTD=39 is higher only because E6 uses a lighter per-coef model (20k profile, 200-sample window) in the full-key protocol; same coef0, same secret a0=1026.",
+  "minutes": 85.7
+}
