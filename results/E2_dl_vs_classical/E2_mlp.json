@@ -1,0 +1,14 @@
+{
+  "method": "MLP",
+  "impl": "reference",
+  "label": "HW(fqmul(a0,b0))",
+  "true_a0": 1026,
+  "n_profile": 40000,
+  "n_attack": 5000,
+  "seed": 0,
+  "ge_at_20": 0.85,
+  "ge_at_100": 0.15,
+  "ge_final": 0.0,
+  "ttd_stable": 22,
+  "minutes": 1.8
+}
