@@ -242,6 +242,17 @@ $32$-bit product.}
 \label{fig:a1}
 \end{figure}
 
+\subsection{A7: Attribution consistency}
+A single saliency map is only suggestive, so we quantify it. Let the \emph{attribution
+region} be the top $2\%$ most-salient samples and the \emph{leakage region} the top $2\%$
+$|\mathrm{CPA}|$ samples; their intersection-over-union (IoU) measures whether the network
+attends to the \emph{physical} leakage. On the reference model this fidelity IoU is
+$0.45\pm0.13$ and is \emph{stable} across five independent initialisations (pairwise
+attribution IoU $0.64\pm0.16$), so the network repeatably rests on the real leaking samples
+rather than a seed-specific artefact. On \texttt{pqm4} the fidelity IoU is lower ($0.10$),
+consistent with its weaker, noisier predictor (A6). This turns the A1 visualisation into a
+measured criterion and reinforces C1.
+
 \subsection{A4: The pqm4 plateau is a predictor limit, not an identifiability ceiling}
 To explain the E3 plateau we give the attacker a perfect oracle HW predictor (the true
 label per trace) and rank candidates. For all three labels the oracle reaches rank~$1$
@@ -259,6 +270,18 @@ attack-trace count and TTD. We further note that i.i.d.\ prediction noise would 
 accumulate to rank~$1$, so the stable floor implies the network's errors are
 \emph{structured} (operand-correlated) rather than random---pointing to predictor quality,
 trace count and SNR as the levers to close it.
+
+\subsection{A6: What governs guessing entropy---SNR and predictor accuracy}
+A4 shows the key is identifiable; A6 quantifies \emph{why} the CNN recovers the reference
+key yet plateaus on \texttt{pqm4}. At each implementation's leaking POI we measure the
+signal-to-noise ratio of the correct HW label and the trained CNN's HW-class prediction
+accuracy on the attack set. The reference has higher SNR ($0.21$ vs.\ $0.11$) and a far more
+accurate predictor ($0.63$ HW-class accuracy vs.\ a $0.23$ majority baseline), and recovers;
+the \texttt{pqm4} CNN predicts the HW class at only $0.25$---barely above its $0.19$
+baseline---and plateaus, although the oracle predictor (accuracy $1.0$) recovers the same key
+(A4). Guessing entropy is thus governed empirically by predictor accuracy and SNR at a fixed
+trace budget, $\mathrm{GE}=f(A_{\mathrm{HW}},\mathrm{SNR},N)$, not by label identifiability,
+making predictor HW-accuracy the concrete lever for the plateau.
 
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)

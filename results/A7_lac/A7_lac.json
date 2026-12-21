@@ -1,0 +1,18 @@
+{
+  "topk_frac": 0.02,
+  "n_seeds_total": 4,
+  "reference": {
+    "fidelity_iou_mean": 0.447,
+    "fidelity_iou_std": 0.125,
+    "stability_pairwise_iou_mean": 0.636,
+    "stability_pairwise_iou_std": 0.156,
+    "a1_corr_saliency_cpa": 0.5
+  },
+  "pqm4": {
+    "fidelity_iou": 0.096,
+    "a1_corr_saliency_cpa": 0.311,
+    "note": "single A1 model"
+  },
+  "interpretation": "High fidelity IoU means the CNN attends to the physically-leaking samples (CPA region), and high pairwise IoU means this is stable across random initialisations -- evidence the model exploits real leakage, not a spurious artefact. Complements A1 corr.",
+  "minutes": 9.6
+}

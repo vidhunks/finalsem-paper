@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "impl": "reference",
+      "true_a0": 1026,
+      "snr": 0.205,
+      "poi": 1676,
+      "cnn_hw_acc": 0.632,
+      "majority_baseline": 0.234,
+      "classes": 13
+    },
+    {
+      "impl": "pqm4",
+      "true_a0": 679,
+      "snr": 0.105,
+      "poi": 2096,
+      "cnn_hw_acc": 0.245,
+      "majority_baseline": 0.194,
+      "classes": 17
+    }
+  ],
+  "ge_outcomes": {
+    "reference_cnn": "rank-1 (TTD~12, see E1)",
+    "pqm4_cnn": "plateau GE_final~190-269, TTD -1 (E3/A5)",
+    "oracle_perfect_labels": "recovers: fqmul GE=0 by 25 traces, hi16 by 100 (A4)"
+  },
+  "oracle_ge_fqmul_by_traces": {
+    "10": 0.025,
+    "25": 0.0,
+    "50": 0.0,
+    "100": 0.0,
+    "200": 0.0,
+    "500": 0.0,
+    "1000": 0.0,
+    "2000": 0.0,
+    "5000": 0.0,
+    "10000": 0.0,
+    "20000": 0.0
+  },
+  "interpretation": "Across implementations, higher SNR and higher CNN HW-prediction accuracy coincide with lower GE. The oracle (HW-accuracy=1.0) recovers the key even on pqm4, so the pqm4 plateau is bounded by predictor HW-accuracy and SNR, not by information (A4). GE is thus governed empirically by (HW-accuracy, SNR, N), not by label identifiability.",
+  "minutes": 4.0
+}
