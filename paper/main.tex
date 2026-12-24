@@ -96,31 +96,42 @@ leakage from both shares.
 We assume the standard profiled attacker: full control of a profiling device with known
 (variable) keys, and access to a target device performing \texttt{basemul} with a fixed,
 unknown secret. The attacker measures EM traces and knows the public operand $b$ per
-trace. We attack one coefficient at a time; full-key recovery (all $256$ coefficients)
-is a straightforward repetition and is left as ongoing work (E6).
+trace. We attack one coefficient at a time and analyse the path to full-key recovery
+per-\texttt{basemul} in E6; we treat full $256$-coefficient recovery as a \emph{projected}
+extension bounded by acquisition coverage, not a demonstrated result (see Limitations).
 
 \section{Datasets}
 We use a public EM side-channel dataset for ML-KEM~\cite{emdata} that provides three
 implementations: reference, \texttt{pqm4}~\cite{pqm4}, and first-order masked (\texttt{mkm4}). Each provides
 variable-key (profiling) and fixed-key (attack) captures with per-trace operand metadata. For the masked implementation the two shares are
 captured as separate trace sets with their share values in metadata. The dataset is
-\emph{EM-only}; cross-modality (EM$\leftrightarrow$power) therefore requires an external
-power dataset~\cite{powerdata} and is treated as a planned experiment (E4).
+\emph{EM-only}; cross-modality (EM$\leftrightarrow$power) therefore uses an
+operation-matched external power dataset~\cite{powerdata}, which we attack in E4. Because
+that capture is a different acquisition source with a different secret coefficient, E4 tests
+leakage-\emph{intermediate} consistency across modalities rather than cross-device transfer.
 
 \section{Methodology}
 \textbf{Network.} Our attack model is a 1-D CNN: four convolution blocks
 (\texttt{Conv}$\to$\texttt{BatchNorm}$\to$\texttt{ReLU}$\to$\texttt{AvgPool}, widths
 $16/32/64/64$, kernel $11$) followed by a dense head ($128$ units) and a softmax over
-the label classes. Traces are standardised per sample using profiling-set statistics.
-We train with Adam and cross-entropy for a fixed epoch budget and evaluate the
-\emph{final-epoch} model; we do \emph{not} select the epoch, architecture, or any
-hyper-parameter using attack-set guessing entropy, as doing so would optimistically bias
-traces-to-disclosure.
+the label classes. Traces are standardised per sample ($z$-score) using profiling-set
+mean and variance; windowed models crop a fixed window around the CPA-selected point of
+interest (full-trace models use all samples). We train with Adam (learning rate $10^{-3}$,
+cosine-annealed), batch size $256$, and cross-entropy for a fixed epoch budget ($25$--$60$
+depending on the experiment) and evaluate the \emph{final-epoch} model; we do \emph{not}
+select the epoch, architecture, or any hyper-parameter using attack-set guessing entropy, as
+doing so would optimistically bias traces-to-disclosure. Full configurations per experiment
+are in the released code.
 
-\textbf{Labels.} Reference: $\mathrm{HW}(\mathrm{fqmul}(a,b))$ ($13$ classes). \texttt{pqm4}:
-HW of the high half of the raw product, $\mathrm{HW}\big((a\cdot b \bmod 2^{32})\gg 16\big)$
-($17$ classes); we also evaluate a value (identity) model. Masked: per-share HW of the
-raw-product byte.
+\textbf{Labels.} Reference: $\mathrm{HW}(\mathrm{fqmul}(a,b))$, the Hamming weight of the
+Montgomery-reduced product $\mathrm{fqmul}(a,b)=a\,b\,2^{-16}\bmod q$ (a $12$-bit residue in
+$[0,q)$), giving $13$ classes ($0$--$12$). \texttt{pqm4}: the Hamming weight of the high
+$16$ bits of the \emph{raw} $32$-bit integer product,
+$\mathrm{HW}\big(((a\cdot b)\;\&\;\texttt{0xFFFFFFFF})\gg 16\;\&\;\texttt{0xFFFF}\big)$,
+where $a,b$ are the $16$-bit operands as stored (treated as unsigned) and the product is the
+full-width machine multiply before reduction, giving $17$ classes ($0$--$16$); we also
+evaluate a $256$-class value (identity) model. Masked: per-share Hamming weight of the
+corresponding raw-product byte.
 
 \textbf{Classical baselines.} CPA uses normalised correlation between each candidate's
 predicted HW and each trace sample. Gaussian templates are fit per HW class on the
