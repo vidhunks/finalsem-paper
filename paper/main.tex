@@ -27,11 +27,15 @@ its implementation-specific leaking sample. Finally, we show that the dataset's
 fixed-key masked capture is data-limited for second-order attacks because the second
 mask share barely leaks in the attack traces. A single coefficient-agnostic model recovers
 every basemul the acquisition exposes to rank~$1$, so full-key recovery reduces to
-acquisition coverage rather than attack capability. Finally, the leakage-model portability
-holds across acquisition \emph{modalities}: the same reference operation leaks the same
-intermediates by EM and by power, and the raw-product label transfers to power traces. We
-argue these results have direct implications for how post-quantum implementations are
-evaluated.
+acquisition coverage rather than attack capability. Throughout we separate \emph{leakage-label
+portability}---whether the correct intermediate is the same across settings---from
+\emph{trained-model transfer}---whether a fixed network moves zero-shot; our portability claims
+concern the former. Consistently, the leakage \emph{intermediate} carries across acquisition
+\emph{modalities}: on an operation-matched external power dataset the same reference operation
+exposes the same intermediates as EM, so a network trained with the matching label succeeds on
+power traces (label portability, not zero-shot transfer of an EM-trained model, and on a
+different capture and coefficient than the EM experiments). We argue these results have direct
+implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
 \section{Introduction}
