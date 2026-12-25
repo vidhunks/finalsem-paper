@@ -135,7 +135,14 @@ $\mathrm{HW}\big(((a\cdot b)\;\&\;\texttt{0xFFFFFFFF})\gg 16\;\&\;\texttt{0xFFFF
 where $a,b$ are the $16$-bit operands as stored (treated as unsigned) and the product is the
 full-width machine multiply before reduction, giving $17$ classes ($0$--$16$); we also
 evaluate a $256$-class value (identity) model. Masked: per-share Hamming weight of the
-corresponding raw-product byte.
+corresponding raw-product byte. This raw-product label matches our label generator exactly;
+mechanistically it is consistent with the public \texttt{pqm4} pointwise
+multiplication~\cite{pqm4}, whose Cortex-M4 signed multiply--accumulate path (e.g.\
+\texttt{smlad}/\texttt{smulbb}) forms the full $32$-bit product in a register before
+Montgomery reduction. We did \emph{not} disassemble the specific capture's binary; the choice
+is instead confirmed \emph{empirically}, as the raw product correlates with \texttt{pqm4}
+traces ($\mathrm{CPA}\!=\!0.32$) while the Montgomery-reduced value is at near-chance
+($0.04$).
 
 \textbf{Classical baselines.} CPA uses normalised correlation between each candidate's
 predicted HW and each trace sample. Gaussian templates are fit per HW class on the
