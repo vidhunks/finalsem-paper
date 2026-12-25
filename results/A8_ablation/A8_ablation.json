@@ -1,0 +1,70 @@
+{
+  "experiment": "A8_leakage_ablation",
+  "coefficient": 0,
+  "true_a0": 1026,
+  "n_profile": 40000,
+  "n_attack": 5000,
+  "trace_len": 4000,
+  "seed": 0,
+  "epochs": 30,
+  "cpa_peak_sample": 1676,
+  "control_sample": 3877,
+  "widths": [
+    40,
+    80,
+    160
+  ],
+  "results": [
+    {
+      "case": "baseline",
+      "masked_samples": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "hw_acc": 0.6298
+    },
+    {
+      "case": "leakage_masked_w40",
+      "masked_samples": 40,
+      "ge_final": 0.0,
+      "ttd_stable": 60,
+      "hw_acc": 0.3304
+    },
+    {
+      "case": "control_masked_w40",
+      "masked_samples": 40,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "hw_acc": 0.628
+    },
+    {
+      "case": "leakage_masked_w80",
+      "masked_samples": 80,
+      "ge_final": 1.0,
+      "ttd_stable": -1,
+      "hw_acc": 0.37
+    },
+    {
+      "case": "control_masked_w80",
+      "masked_samples": 80,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "hw_acc": 0.6234
+    },
+    {
+      "case": "leakage_masked_w160",
+      "masked_samples": 160,
+      "ge_final": 2820.0,
+      "ttd_stable": -1,
+      "hw_acc": 0.1728
+    },
+    {
+      "case": "control_masked_w160",
+      "masked_samples": 160,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "hw_acc": 0.6252
+    }
+  ],
+  "interpretation": "Masking the CPA-peak (true leakage) window destroys key recovery while masking an equal-size low-CPA control window leaves it intact -> the model causally depends on the identified leakage region (occlusion / causal attribution).",
+  "minutes": 28.0
+}

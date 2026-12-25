@@ -275,6 +275,20 @@ rather than a seed-specific artefact. On \texttt{pqm4} the fidelity IoU is lower
 consistent with its weaker, noisier predictor (A6). This turns the A1 visualisation into a
 measured criterion and reinforces C1.
 
+\subsection{A8: Causal leakage-region ablation}
+IoU and saliency show \emph{where} the network attends but not that recovery \emph{causally}
+depends on that region. We test this directly by occlusion: on the trained reference model we
+set a contiguous window to the profiling mean at attack time and re-measure. Masking the true
+leakage region (the $|\mathrm{CPA}|$ peak) degrades recovery monotonically with window
+width---traces-to-disclosure grows $12\!\rightarrow\!60$ at $40$ samples, recovery is lost at
+$80$ samples, and guessing entropy collapses to near-random ($\approx\!2820$) at $160$
+samples, with HW-prediction accuracy falling $0.63\!\rightarrow\!0.33\!\rightarrow\!0.17$.
+Masking an equal-size \emph{control} window at a non-leaking location
+($|\mathrm{CPA}|\!\approx\!0.002$) leaves recovery essentially unchanged at every width
+(TTD~$\approx\!11$, accuracy~$\approx\!0.62$). The attack therefore depends causally on the
+attributed samples and not merely on trace energy, upgrading the A1/A7 attribution from
+correlational to causal.
+
 \subsection{A4: The pqm4 plateau is a predictor limit, not an identifiability ceiling}
 To explain the E3 plateau we give the attacker a perfect oracle HW predictor (the true
 label per trace) and rank candidates. For all three labels the oracle reaches rank~$1$
