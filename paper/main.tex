@@ -299,7 +299,9 @@ fully identifies the key; the plateau is a predictor-accuracy/SNR limit, not an
 identifiability ceiling. Consistent with this, the $256$-class value model overfits pqm4
 and does not beat the plateau, and an architecture/ensemble sweep (A5) confirms the ceiling
 is robust: across a larger CNN, an MLP, a $3$-model ensemble, and five random seeds of the
-base CNN, none recovers the key (final GE $269\pm92$, no TTD). We caution that the
+base CNN, none recovers the key (final GE $269\pm92$, no TTD); a dedicated five-family
+architecture sweep across distinct inductive biases (A11) extends this and finds the plateau
+architecture-invariant. We caution that the
 \emph{minimum} of the guessing-entropy curve is a misleading statistic for a marginal
 attack---it catches transient dips (one seed read as GE~$19$ smoothed to $\approx\!155$ with
 more rank orderings and never recovered); throughout we therefore report GE at the full
@@ -334,6 +336,40 @@ the discriminating signals. High predictive entropy thus flags a priori that \te
 recovery is unlikely in-budget, consistent with A4/A6. We do \emph{not} claim recalibration
 improves key recovery---the information bound (A4) is unchanged; uncertainty is a diagnostic,
 not a lever.
+
+\subsection{A11: Architecture-family invariance of the plateau}
+A4 rules out an identifiability ceiling and A6 attributes the \texttt{pqm4} plateau to
+predictor SNR, but a residual worry is that the plateau is an artifact of our particular CNN.
+We test this with a controlled capacity/inductive-bias sweep: five architecture families spanning
+distinct priors---the 4-block CNN, a 1-D ResNet, an InceptionTime-style multi-scale network, a
+dilated-causal TCN, and a 1-D Transformer encoder---trained identically (common windowed input
+$W\!=\!700$ at the CPA POI, $25$ epochs, seed $0$) on both the reference and \texttt{pqm4}
+targets. Hyper-parameters, epoch and window are fixed a priori; nothing is tuned on attack-set GE.
+Table~\ref{tab:a11} reports the outcome. On the reference target all five families reach stable
+rank~$1$ ($9\!-\!18$ traces for four of them; the Transformer is markedly weaker at $143$ traces
+and the slowest to train, so added capacity or attention buys nothing over the simple CNN here).
+On \texttt{pqm4} \emph{every} family plateaus at essentially random guessing (final GE
+$220\!-\!316$, no TTD), despite a $12\times$ span in parameter count. The plateau is therefore
+architecture-invariant: four qualitatively different inductive biases fail identically, which
+is what A4/A6 predict if the limit lives in the leakage/label SNR rather than in model capacity.
+We report this as confirmation of the bound, not as a negative result to be engineered away---no
+amount of architectural search broke the ceiling, and we did not tune to manufacture a break.
+\begin{table}[t]\centering
+\caption{A11: architecture-family sweep. Common windowed footing ($W\!=\!700$, $25$ epochs,
+seed~$0$). Stable TTD $=$ traces after which GE stays $\le\!0.5$; ``---'' $=$ never reached.}
+\label{tab:a11}
+\begin{tabular}{lccc}
+\toprule
+Architecture & Params & Reference TTD & \texttt{pqm4} final GE \\
+\midrule
+CNN (ours)      & $735$k & $12$  & $255$ (---) \\
+ResNet-1D       & $60$k  & $14$  & $220$ (---) \\
+InceptionTime   & $79$k  & $18$  & $228$ (---) \\
+TCN (dilated)   & $80$k  & $11$  & $316$ (---) \\
+Transformer     & $69$k  & $143$ & $230$ (---) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)

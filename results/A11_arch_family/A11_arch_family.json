@@ -1,0 +1,83 @@
+{
+  "experiment": "A11_arch_family",
+  "window": 700,
+  "epochs": 25,
+  "targets": {
+    "reference": [
+      {
+        "arch": "cnn",
+        "params": 734989,
+        "ge_final": 0.0,
+        "ttd_stable": 12,
+        "minutes": 6.7
+      },
+      {
+        "arch": "resnet1d",
+        "params": 59869,
+        "ge_final": 0.0,
+        "ttd_stable": 14,
+        "minutes": 14.1
+      },
+      {
+        "arch": "inceptiontime",
+        "params": 78717,
+        "ge_final": 0.0,
+        "ttd_stable": 18,
+        "minutes": 27.1
+      },
+      {
+        "arch": "tcn",
+        "params": 79861,
+        "ge_final": 0.0,
+        "ttd_stable": 11,
+        "minutes": 59.1
+      },
+      {
+        "arch": "transformer",
+        "params": 68813,
+        "ge_final": 0.0,
+        "ttd_stable": 143,
+        "minutes": 90.2
+      }
+    ],
+    "pqm4": [
+      {
+        "arch": "cnn",
+        "params": 735505,
+        "ge_final": 255.0,
+        "ttd_stable": -1,
+        "minutes": 3.6
+      },
+      {
+        "arch": "resnet1d",
+        "params": 60129,
+        "ge_final": 220.0,
+        "ttd_stable": -1,
+        "minutes": 7.9
+      },
+      {
+        "arch": "inceptiontime",
+        "params": 78913,
+        "ge_final": 228.05,
+        "ttd_stable": -1,
+        "minutes": 16.7
+      },
+      {
+        "arch": "tcn",
+        "params": 80057,
+        "ge_final": 316.0,
+        "ttd_stable": -1,
+        "minutes": 36.9
+      },
+      {
+        "arch": "transformer",
+        "params": 69073,
+        "ge_final": 230.0,
+        "ttd_stable": -1,
+        "minutes": 49.8
+      }
+    ]
+  },
+  "interpretation": "Capacity/inductive-bias sweep on a common windowed footing. Reference: which architectures reach rank-1 and in how many traces. pqm4: whether any architecture breaks the plateau. Per A4/A6 the pqm4 limit is predictor-SNR/information; a failure of all architectures reinforces that and is reported as such, not hidden.",
+  "minutes": 312.2
+}
