@@ -319,6 +319,21 @@ baseline---and plateaus, although the oracle predictor (accuracy $1.0$) recovers
 trace budget, $\mathrm{GE}=f(A_{\mathrm{HW}},\mathrm{SNR},N)$, not by label identifiability,
 making predictor HW-accuracy the concrete lever for the plateau.
 
+\subsection{A9: Predictor uncertainty and calibration}
+If predictor quality bounds recovery (A6), its \emph{uncertainty} should signal when an attack
+will fail. On the held-out attack set we measure the HW predictor's calibration. The reference
+predictor is accurate and well-calibrated---expected calibration error (ECE) $0.05$, Brier
+$0.44$, mean predictive entropy $0.75$ nats of a possible $2.56$---and its reliability curve
+tracks the diagonal (confidence $0.99\!\rightarrow\!$ accuracy $0.98$). The \texttt{pqm4}
+predictor is diffuse: entropy $1.92$ of $2.83$ nats and Brier $0.86$, with most mass at low
+confidence and its few high-confidence predictions \emph{wrong} (confidence $>\!0.75\!
+\rightarrow\!$ accuracy $0$). Its ECE is only mildly worse ($0.07$) precisely because its
+low-confidence predictions are honestly uncertain; predictive entropy and Brier, not ECE, are
+the discriminating signals. High predictive entropy thus flags a priori that \texttt{pqm4}
+recovery is unlikely in-budget, consistent with A4/A6. We do \emph{not} claim recalibration
+improves key recovery---the information bound (A4) is unchanged; uncertainty is a diagnostic,
+not a lever.
+
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)
 capture (CPA $0.70$ and $0.54$). However, in the \emph{attack} (fixed-key) capture only

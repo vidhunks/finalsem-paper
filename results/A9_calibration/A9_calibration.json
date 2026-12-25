@@ -1,0 +1,218 @@
+{
+  "experiment": "A9_calibration",
+  "window": 400,
+  "epochs": 20,
+  "bins": 15,
+  "rows": [
+    {
+      "accuracy": 0.6324,
+      "ece": 0.0542,
+      "brier": 0.4394,
+      "pred_entropy_nats": 0.7464,
+      "max_entropy_nats": 2.5649,
+      "reliability": [
+        {
+          "bin": 0.033,
+          "conf": null,
+          "acc": null,
+          "n": 0
+        },
+        {
+          "bin": 0.1,
+          "conf": null,
+          "acc": null,
+          "n": 0
+        },
+        {
+          "bin": 0.167,
+          "conf": 0.194,
+          "acc": 0.2,
+          "n": 5
+        },
+        {
+          "bin": 0.233,
+          "conf": 0.243,
+          "acc": 0.221,
+          "n": 113
+        },
+        {
+          "bin": 0.3,
+          "conf": 0.306,
+          "acc": 0.296,
+          "n": 493
+        },
+        {
+          "bin": 0.367,
+          "conf": 0.366,
+          "acc": 0.315,
+          "n": 704
+        },
+        {
+          "bin": 0.433,
+          "conf": 0.431,
+          "acc": 0.305,
+          "n": 515
+        },
+        {
+          "bin": 0.5,
+          "conf": 0.498,
+          "acc": 0.422,
+          "n": 322
+        },
+        {
+          "bin": 0.567,
+          "conf": 0.564,
+          "acc": 0.379,
+          "n": 182
+        },
+        {
+          "bin": 0.633,
+          "conf": 0.633,
+          "acc": 0.492,
+          "n": 122
+        },
+        {
+          "bin": 0.7,
+          "conf": 0.701,
+          "acc": 0.629,
+          "n": 116
+        },
+        {
+          "bin": 0.767,
+          "conf": 0.766,
+          "acc": 0.687,
+          "n": 99
+        },
+        {
+          "bin": 0.833,
+          "conf": 0.84,
+          "acc": 0.673,
+          "n": 107
+        },
+        {
+          "bin": 0.9,
+          "conf": 0.906,
+          "acc": 0.778,
+          "n": 176
+        },
+        {
+          "bin": 0.967,
+          "conf": 0.991,
+          "acc": 0.976,
+          "n": 2046
+        }
+      ],
+      "impl": "reference",
+      "classes": 13,
+      "poi": 1676,
+      "true_a0": 1026,
+      "n_attack": 5000
+    },
+    {
+      "accuracy": 0.2452,
+      "ece": 0.0732,
+      "brier": 0.8549,
+      "pred_entropy_nats": 1.9185,
+      "max_entropy_nats": 2.8332,
+      "reliability": [
+        {
+          "bin": 0.033,
+          "conf": null,
+          "acc": null,
+          "n": 0
+        },
+        {
+          "bin": 0.1,
+          "conf": 0.127,
+          "acc": 0.2,
+          "n": 5
+        },
+        {
+          "bin": 0.167,
+          "conf": 0.176,
+          "acc": 0.15,
+          "n": 441
+        },
+        {
+          "bin": 0.233,
+          "conf": 0.236,
+          "acc": 0.206,
+          "n": 1167
+        },
+        {
+          "bin": 0.3,
+          "conf": 0.299,
+          "acc": 0.247,
+          "n": 1403
+        },
+        {
+          "bin": 0.367,
+          "conf": 0.363,
+          "acc": 0.28,
+          "n": 1075
+        },
+        {
+          "bin": 0.433,
+          "conf": 0.431,
+          "acc": 0.302,
+          "n": 537
+        },
+        {
+          "bin": 0.5,
+          "conf": 0.497,
+          "acc": 0.288,
+          "n": 250
+        },
+        {
+          "bin": 0.567,
+          "conf": 0.564,
+          "acc": 0.32,
+          "n": 97
+        },
+        {
+          "bin": 0.633,
+          "conf": 0.63,
+          "acc": 0.25,
+          "n": 16
+        },
+        {
+          "bin": 0.7,
+          "conf": 0.689,
+          "acc": 0.333,
+          "n": 6
+        },
+        {
+          "bin": 0.767,
+          "conf": 0.777,
+          "acc": 0.0,
+          "n": 2
+        },
+        {
+          "bin": 0.833,
+          "conf": 0.81,
+          "acc": 0.0,
+          "n": 1
+        },
+        {
+          "bin": 0.9,
+          "conf": null,
+          "acc": null,
+          "n": 0
+        },
+        {
+          "bin": 0.967,
+          "conf": null,
+          "acc": null,
+          "n": 0
+        }
+      ],
+      "impl": "pqm4",
+      "classes": 17,
+      "poi": 2096,
+      "true_a0": 679,
+      "n_attack": 5000
+    }
+  ],
+  "interpretation": "The reference predictor (which recovers the key) is more accurate and better calibrated (lower ECE/Brier, lower predictive entropy) than the pqm4 predictor (which plateaus). High predictive entropy / poor calibration on pqm4 is a signal that key recovery is unlikely in-budget, consistent with A4/A6/A10. We do not claim recalibration improves recovery.",
+  "minutes": 4.6
+}
