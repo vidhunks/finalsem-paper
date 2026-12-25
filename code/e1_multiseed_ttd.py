@@ -13,7 +13,7 @@ import os, time, json, numpy as np, torch, torch.nn as nn
 Q=3329; RINV=pow(65536,-1,Q); _HW=np.array([bin(i).count('1') for i in range(1<<12)],np.int64)
 D=r'G:\final-paper\data\upload2\reference'
 OUT=r'G:\final-paper\finalsem-paper\results\E1'; os.makedirs(OUT,exist_ok=True)
-SEEDS=[0,1,2,3,4]; EPOCHS=30; BATCH=256
+SEEDS=[0,1,2,3,4,5,6,7,8,9]; EPOCHS=30; BATCH=256
 log=lambda *a: print('[%s][E1ms]'%time.strftime('%H:%M:%S'),*a,flush=True)
 def fqmul(x,y): return _HW[(x.astype(np.int64)*y.astype(np.int64)%Q)*RINV%Q]
 def blk(ci,co,k): return nn.Sequential(nn.Conv1d(ci,co,k,padding=k//2),nn.BatchNorm1d(co),nn.ReLU(),nn.AvgPool1d(4))
@@ -69,16 +69,24 @@ def main():
         np.save(os.path.join(OUT,'E1_ge_seed%d.npy'%s),g)
         log('seed %d: GE_final=%.3f  TTD_first=%s  TTD_stable=%s'%(s,g[-1],tf,ts))
         json.dump({'rows':rows},open(os.path.join(OUT,'E1_multiseed.json'),'w'),indent=2)  # partial
+    def boot_ci(v,B=10000):   # percentile bootstrap 95% CI of the mean (no scipy dependency)
+        if len(v)<2: return (None,None)
+        rng=np.random.RandomState(2024); a=np.array(v,float)
+        means=a[rng.randint(0,len(a),size=(B,len(a)))].mean(1)
+        return (round(float(np.percentile(means,2.5)),2),round(float(np.percentile(means,97.5)),2))
     def stat(key,valid_only=True):
         v=[r[key] for r in rows if (r[key]>0 or not valid_only)]
-        return (round(float(np.mean(v)),1),round(float(np.std(v)),1),min(v),max(v),len(v)) if v else (None,None,None,None,0)
-    sm,ss,slo,shi,sn=stat('ttd_stable'); fm,fs,flo,fhi,fn=stat('ttd_first_crossing')
-    gfm=round(float(np.mean([r['ge_final'] for r in rows])),3); gfs=round(float(np.std([r['ge_final'] for r in rows])),3)
+        if not v: return (None,None,None,None,0,(None,None))
+        return (round(float(np.mean(v)),1),round(float(np.std(v)),1),min(v),max(v),len(v),boot_ci(v))
+    sm,ss,slo,shi,sn,sci=stat('ttd_stable'); fm,fs,flo,fhi,fn,fci=stat('ttd_first_crossing')
+    gfv=[r['ge_final'] for r in rows]
+    gfm=round(float(np.mean(gfv)),3); gfs=round(float(np.std(gfv)),3); gfci=boot_ci(gfv)
     res={'experiment':'E1_multiseed','coefficient':0,'true_a0':true,'label':'HW(fqmul(a0,b0))',
          'n_profile':int(len(Ytr)),'n_attack':int(Na),'seeds':SEEDS,'epochs':EPOCHS,'per_seed':rows,
-         'ttd_stable':{'mean':sm,'std':ss,'min':slo,'max':shi,'n_recovered':sn,'n_seeds':len(SEEDS)},
-         'ttd_first_crossing':{'mean':fm,'std':fs,'min':flo,'max':fhi,'n_recovered':fn},
-         'ge_final':{'mean':gfm,'std':gfs},
+         'ci_method':'percentile bootstrap (10000 resamples) of the mean, 95%',
+         'ttd_stable':{'mean':sm,'std':ss,'min':slo,'max':shi,'ci95':sci,'n_recovered':sn,'n_seeds':len(SEEDS)},
+         'ttd_first_crossing':{'mean':fm,'std':fs,'min':flo,'max':fhi,'ci95':fci,'n_recovered':fn},
+         'ge_final':{'mean':gfm,'std':gfs,'ci95':gfci},
          'note':'Stable TTD is the robust figure (matches E6). The original single-seed first-crossing '
                 'TTD=12 was optimistic; it is the first transient dip, not stable disclosure.',
          'minutes':round((time.time()-t0)/60,1)}

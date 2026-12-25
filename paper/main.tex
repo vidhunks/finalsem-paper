@@ -17,7 +17,7 @@ finding is one of \emph{leakage-model portability}: an attack model trained on o
 implementation is effectively blind to another, not merely because of distribution
 shift, but because the exploitable intermediate itself changes. On the reference
 implementation a convolutional network recovers a secret coefficient in $\sim\!12$ traces
-(mean over $5$ seeds, range $9$--$14$), whereas classical correlation power analysis (CPA)
+(mean over $10$ seeds, $95\%$ CI $[11.3,13.7]$), whereas classical correlation power analysis (CPA)
 and Gaussian templates do not reach stable rank-$1$ recovery on the same data. The same leakage model, applied to \texttt{pqm4},
 collapses to near-chance correlation ($\approx\!0.04$), because \texttt{pqm4} leaks the
 \emph{raw} $32$-bit product rather than the Montgomery-reduced value; switching to the
@@ -155,24 +155,25 @@ report traces-to-disclosure (TTD) under a \emph{stable} criterion---the smallest
 attack traces after which GE remains $\le\!0.5$ for all larger trace counts---because a
 first-crossing definition can be triggered by a transient dip. We also report GE at the
 full attack set (GE$_{\text{final}}$) and, for marginal results, the variability of TTD and
-GE$_{\text{final}}$ across $5$ independent training seeds, since a single-seed figure can be
-optimistic.
+GE$_{\text{final}}$ across $10$ independent training seeds (with $95\%$ bootstrap confidence
+intervals), since a single-seed figure can be optimistic.
 
 \section{Experiments and Results}
 
 \subsection{E1: Reference baseline}
 On the reference implementation (profiling $40{,}000$, attack $5{,}000$, true coefficient
 $a=1026$), the CNN drives guessing entropy from $619.9$ to $0$ with a traces-to-disclosure of
-$\mathbf{12.0\pm1.9}$ (mean$\,\pm\,$std over $5$ random seeds; range $9$--$14$; all seeds
-recover to rank~$1$), shown in Fig.~\ref{fig:e1}. First-crossing and stable TTD coincide in
-every seed, so the figure is not an artefact of a transient dip. The higher per-coefficient
+$\mathbf{12.5\pm1.9}$ (mean$\,\pm\,$std over $10$ random seeds; $95\%$ bootstrap CI
+$[11.3,13.7]$; range $9$--$16$; all seeds recover to rank~$1$), shown in Fig.~\ref{fig:e1}.
+First-crossing and stable TTD coincide in every seed, so the figure is not an artefact of a
+transient dip. The higher per-coefficient
 TTD reported by the full-key protocol in E6 ($39$ for the same coefficient, secret
 $a_0\!=\!1026$) reflects only E6's deliberately lighter per-coefficient model (fewer profiling
 traces and a narrower window), not a different result.
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{../results/E1/E1_ge_curve.png}
 \caption{E1: guessing entropy vs.\ attack traces on the reference implementation.
-TTD $=12.0\pm1.9$ over $5$ seeds.}
+TTD $=12.5\pm1.9$ over $10$ seeds ($95\%$ CI $[11.3,13.7]$).}
 \label{fig:e1}
 \end{figure}
 
