@@ -112,6 +112,45 @@ class TCN(nn.Module):
 BACKBONES = {'resnet1d': ResNet1D, 'inceptiontime': InceptionTime, 'tcn': TCN}
 
 
+# ---------------------------------------------------------------- DANN (domain-adversarial)
+class _GradReverse(torch.autograd.Function):
+    """Gradient Reversal Layer (Ganin & Lempitsky): identity forward, negated-scaled grad back."""
+    @staticmethod
+    def forward(ctx, x, lamb):
+        ctx.lamb = float(lamb); return x.view_as(x)
+    @staticmethod
+    def backward(ctx, g):
+        return -ctx.lamb * g, None
+
+
+def grad_reverse(x, lamb=1.0): return _GradReverse.apply(x, lamb)
+
+
+class DANN(nn.Module):
+    """Domain-Adversarial Neural Network baseline for cross-implementation transfer.
+
+    A shared feature extractor feeds (a) a task/label head and (b) a domain classifier behind
+    a gradient-reversal layer, so features are pushed to be implementation-invariant. This is
+    the standard DA baseline SILA-Net's semantic-alignment must be compared against. Because
+    reference and pqm4 use DIFFERENT leakage models (13- vs 17-class HW), the label head is
+    target-specific; DANN only shares the FEATURES across domains -- which is exactly the
+    hypothesis under test (can implementation-invariant features alone transfer, without the
+    semantic-compatibility constraint C1?). Training wiring lives with the transfer-baselines
+    phase; this defines the architecture + GRL.
+    """
+    def __init__(s, nc, ndom=2):
+        super().__init__()
+        def blk(ci, co, k): return nn.Sequential(nn.Conv1d(ci, co, k, padding=k // 2),
+                                                 nn.BatchNorm1d(co), nn.ReLU(), nn.AvgPool1d(2))
+        s.feat = nn.Sequential(blk(1, 16, 11), blk(16, 32, 11), blk(32, 64, 7),
+                               nn.AdaptiveAvgPool1d(1), nn.Flatten())
+        s.label = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, nc))
+        s.domain = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, ndom))
+    def forward(s, x, lamb=0.0):
+        f = s.feat(x)
+        return s.label(f), s.domain(grad_reverse(f, lamb))
+
+
 def train_backbone(data, model_name, seed=0, epochs=25, batch=256, frac=1.0):
     """Supervised training of one backbone on `frac` of the profiling labels (GPU-resident)."""
     torch.manual_seed(seed); np.random.seed(seed)
@@ -152,3 +191,7 @@ if __name__ == '__main__':
         net = cls(nc); net(torch.zeros(2, 1, L))
         out = net(x); npar = sum(p.numel() for p in net.parameters())
         print('%-14s OK | params=%7d | out=%s' % (name, npar, tuple(out.shape)))
+    d = DANN(nc); yl, yd = d(x, lamb=1.0)
+    (yl.sum() + yd.sum()).backward()   # GRL backward path exercised
+    print('%-14s OK | params=%7d | label=%s domain=%s' %
+          ('dann', sum(p.numel() for p in d.parameters()), tuple(yl.shape), tuple(yd.shape)))
