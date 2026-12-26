@@ -73,10 +73,13 @@ def guessing_entropy(net, Xat, bat, ta, hwf, nc, n_orders=20):
 
 def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'private', 'ssl'),
                w=dict(sem=0.2, ssl=0.5, dis=0.1, unc=0.05), ssl_pretrain_ep=0,
-               val_frac=0.1, init_state=None, verbose=True):
+               val_frac=0.1, init_state=None, ssl_pool=None, verbose=True):
     """Train SILA-Net on one implementation's profiling set. Returns (net, val_acc).
 
     ssl_pretrain_ep: optional self-supervised warmup epochs (unlabelled masked-recon).
+    ssl_pool: optional tensor of UNLABELLED traces for SSL pretraining. If given, SSL uses
+        this pool instead of the (possibly tiny) labelled training split -- this is what the
+        label-efficiency protocol needs: pretrain on ALL unlabelled traces, supervise on few.
     init_state: optional state_dict to warm-start (for fine-tune transfer).
     Validation split is carved from profiling ONLY; attack set is never touched in training.
     """
@@ -92,11 +95,13 @@ def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'privat
     opt = torch.optim.Adam(net.parameters(), 1e-3)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
-    # optional SSL pretraining (unlabelled)
+    # optional SSL pretraining (unlabelled). Pool = full unlabelled set if provided, else the
+    # labelled training split. Never includes the held-out val or the attack set.
+    Xssl = ssl_pool if ssl_pool is not None else Xt
     for ep in range(ssl_pretrain_ep):
-        net.train(); pp = torch.randperm(len(Xt))
-        for i in range(0, len(Xt) - batch + 1, batch):
-            xb = Xt[pp[i:i + batch]].unsqueeze(1).to(DEV)
+        net.train(); pp = torch.randperm(len(Xssl))
+        for i in range(0, len(Xssl) - batch + 1, batch):
+            xb = Xssl[pp[i:i + batch]].unsqueeze(1).to(DEV)
             opt.zero_grad(); ssl_masked_recon(net, xb).backward(); opt.step()
     if ssl_pretrain_ep: opt = torch.optim.Adam(net.parameters(), 1e-3); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
@@ -175,6 +180,7 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
     SILA reaches rank-1 with fewer labels. Honest: report GE/TTD for both; multi-seed.
     """
     data = load_impl(root, target); rows = []
+    full_pool = torch.tensor(data['Xtr'])  # ALL profiling traces, used UNLABELLED for SSL
     for frac in fracs:
         for s in seeds:
             # CNN baseline on frac labels
@@ -182,10 +188,11 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
             g = guessing_entropy(cnn, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
             rows.append(dict(model='cnn', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), target=target))
-            # SILA: SSL pretrain on all unlabelled, supervise on frac
+            # SILA: SSL pretrain on ALL unlabelled traces, then supervise on frac labels only
             dsub = dict(data); dsub['Xtr'] = data['Xtr'][:int(len(data['Xtr']) * frac)]
             dsub['ytr'] = data['ytr'][:int(len(data['ytr']) * frac)]
-            net, va = train_sila(dsub, seed=s, epochs=epochs, ssl_pretrain_ep=ssl_pretrain_ep, verbose=False)
+            net, va = train_sila(dsub, seed=s, epochs=epochs, ssl_pretrain_ep=ssl_pretrain_ep,
+                                 ssl_pool=full_pool, verbose=False)
             g = guessing_entropy(net, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
             rows.append(dict(model='sila', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), val_acc=round(va, 3), target=target))
