@@ -22,6 +22,10 @@ from sila_net import (SILANet, ce_loss, semantic_supcon, disentangle_loss,
 Q = 3329; RINV = pow(65536, -1, Q)
 _HW = np.array([bin(i).count('1') for i in range(1 << 16)], np.int64)
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+# T4 speedups (numerically identical: keep data GPU-resident so there is no per-batch H2D copy,
+# and let cuDNN pick the fastest conv algo for our fixed batch/length).
+if torch.cuda.is_available():
+    torch.backends.cudnn.benchmark = True
 log = lambda *a: print('[%s][SILA]' % time.strftime('%H:%M:%S'), *a, flush=True)
 
 def hw_fqmul(a, b): return _HW[(a.astype(np.int64) * b.astype(np.int64) % Q) * RINV % Q]
@@ -73,7 +77,7 @@ def guessing_entropy(net, Xat, bat, ta, hwf, nc, n_orders=20):
 
 def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'private', 'ssl'),
                w=dict(sem=0.2, ssl=0.5, dis=0.1, unc=0.05), ssl_pretrain_ep=0,
-               val_frac=0.1, init_state=None, ssl_pool=None, verbose=True):
+               val_frac=0.1, init_state=None, ssl_pool=None, pool='gap', verbose=True):
     """Train SILA-Net on one implementation's profiling set. Returns (net, val_acc).
 
     ssl_pretrain_ep: optional self-supervised warmup epochs (unlabelled masked-recon).
@@ -87,9 +91,10 @@ def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'privat
     X = torch.tensor(data['Xtr']); Y = torch.tensor(data['ytr'])
     n = len(X); nval = int(n * val_frac); perm = torch.randperm(n)
     vi, ti = perm[:nval], perm[nval:]
-    Xt, Yt, Xv, Yv = X[ti], Y[ti], X[vi], Y[vi]
-    dom = torch.zeros(batch, dtype=torch.long)  # single-domain here; matrix caller mixes domains
-    net = SILANet(data['nc'], components=components).to(DEV)
+    # keep training tensors GPU-resident for the whole run (no per-batch host->device copy)
+    Xt, Yt, Xv, Yv = X[ti].to(DEV), Y[ti].to(DEV), X[vi].to(DEV), Y[vi].to(DEV)
+    dom = torch.zeros(batch, dtype=torch.long, device=DEV)  # single-domain; matrix caller mixes
+    net = SILANet(data['nc'], components=components, pool=pool).to(DEV)
     net(torch.zeros(2, 1, X.shape[1]).to(DEV))
     if init_state is not None: net.load_state_dict(init_state, strict=False)
     opt = torch.optim.Adam(net.parameters(), 1e-3)
@@ -97,19 +102,19 @@ def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'privat
 
     # optional SSL pretraining (unlabelled). Pool = full unlabelled set if provided, else the
     # labelled training split. Never includes the held-out val or the attack set.
-    Xssl = ssl_pool if ssl_pool is not None else Xt
+    Xssl = (ssl_pool if ssl_pool is not None else Xt).to(DEV)
     for ep in range(ssl_pretrain_ep):
-        net.train(); pp = torch.randperm(len(Xssl))
+        net.train(); pp = torch.randperm(len(Xssl), device=DEV)
         for i in range(0, len(Xssl) - batch + 1, batch):
-            xb = Xssl[pp[i:i + batch]].unsqueeze(1).to(DEV)
+            xb = Xssl[pp[i:i + batch]].unsqueeze(1)
             opt.zero_grad(); ssl_masked_recon(net, xb).backward(); opt.step()
     if ssl_pretrain_ep: opt = torch.optim.Adam(net.parameters(), 1e-3); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
     for ep in range(epochs):
-        net.train(); pp = torch.randperm(len(Xt))
+        net.train(); pp = torch.randperm(len(Xt), device=DEV)
         for i in range(0, len(Xt) - batch + 1, batch):
             idx = pp[i:i + batch]
-            xb = Xt[idx].unsqueeze(1).to(DEV); yb = Yt[idx].to(DEV)
+            xb = Xt[idx].unsqueeze(1); yb = Yt[idx]
             _, _, z_s, z_p = net.encode(xb); logits = net.head(torch.cat([z_s, z_p], 1))
             loss = ce_loss(logits, yb)
             if 'shared' in components and w['sem'] > 0:
@@ -125,7 +130,7 @@ def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'privat
     # validation accuracy (model-selection signal; NOT attack GE)
     net.eval()
     with torch.no_grad():
-        va = (net(Xv.unsqueeze(1).to(DEV)).argmax(1).cpu() == Yv).float().mean().item() if nval else float('nan')
+        va = (net(Xv.unsqueeze(1)).argmax(1) == Yv).float().mean().item() if nval else float('nan')
     if verbose: log('trained seed=%d ep=%d val_acc=%.3f (%s)' % (seed, epochs, va, ','.join(components)))
     return net, va
 
@@ -158,21 +163,21 @@ class CNNBaseline(nn.Module):
 def train_cnn(data, seed=0, epochs=25, batch=256, frac=1.0):
     torch.manual_seed(seed); np.random.seed(seed)
     n = int(len(data['Xtr']) * frac)
-    X = torch.tensor(data['Xtr'][:n]); Y = torch.tensor(data['ytr'][:n])
+    X = torch.tensor(data['Xtr'][:n]).to(DEV); Y = torch.tensor(data['ytr'][:n]).to(DEV)
     net = CNNBaseline(data['nc']).to(DEV); net(torch.zeros(2, 1, X.shape[1]).to(DEV))
     opt = torch.optim.Adam(net.parameters(), 1e-3)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs)); lf = nn.CrossEntropyLoss()
     for ep in range(epochs):
-        net.train(); pp = torch.randperm(len(X))
+        net.train(); pp = torch.randperm(len(X), device=DEV)
         for i in range(0, len(X) - batch + 1, batch):
             idx = pp[i:i + batch]; opt.zero_grad()
-            lf(net(X[idx].unsqueeze(1).to(DEV)), Y[idx].to(DEV)).backward(); opt.step()
+            lf(net(X[idx].unsqueeze(1)), Y[idx]).backward(); opt.step()
         sch.step()
     return net
 
 
 def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0, 1, 2),
-                epochs=25, ssl_pretrain_ep=15, on_update=None):
+                epochs=25, ssl_pretrain_ep=15, pool='gap', w=None, on_update=None):
     """Label-efficiency: at each labelled fraction, compare plain CNN vs SILA-Net.
 
     SILA pretrains (SSL, unlabelled) on the FULL profiling set, then fine-tunes on `frac`
@@ -181,6 +186,8 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
     """
     data = load_impl(root, target); rows = []
     full_pool = torch.tensor(data['Xtr'])  # ALL profiling traces, used UNLABELLED for SSL
+    skw = dict(pool=pool)
+    if w is not None: skw['w'] = w       # optional CE-dominant recipe (chosen on validation)
     for frac in fracs:
         for s in seeds:
             # CNN baseline on frac labels
@@ -192,7 +199,7 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
             dsub = dict(data); dsub['Xtr'] = data['Xtr'][:int(len(data['Xtr']) * frac)]
             dsub['ytr'] = data['ytr'][:int(len(data['ytr']) * frac)]
             net, va = train_sila(dsub, seed=s, epochs=epochs, ssl_pretrain_ep=ssl_pretrain_ep,
-                                 ssl_pool=full_pool, verbose=False)
+                                 ssl_pool=full_pool, verbose=False, **skw)
             g = guessing_entropy(net, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
             rows.append(dict(model='sila', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), val_acc=round(va, 3), target=target))

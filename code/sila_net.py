@@ -48,16 +48,35 @@ class _Dil(nn.Module):
     def forward(s, x): return s.r(s.bn(s.c(x)))
 
 
+class _AttnPool(nn.Module):
+    """Attention pooling over time: learn a weight per time-step and take a weighted sum.
+
+    Side-channel leakage is LOCALISED at the POI; global average pooling dilutes it over the
+    whole window. Attention pooling lets the encoder concentrate on the leaky region while
+    staying alignment-robust (no hard index). emb = sum_t softmax(score_t) * fmap_t.
+    """
+    def __init__(s, c):
+        super().__init__()
+        s.score = nn.Sequential(nn.Conv1d(c, c // 2, 1), nn.ReLU(), nn.Conv1d(c // 2, 1, 1))
+    def forward(s, fmap):               # (B,C,L')
+        w = torch.softmax(s.score(fmap), dim=-1)   # (B,1,L')
+        return (fmap * w).sum(-1)       # (B,C)
+
+
 class MultiScaleEncoder(nn.Module):
-    """x:(B,1,L) -> feature map (B,C,L') and a pooled embedding (B,D)."""
-    def __init__(s, d_model=128):
+    """x:(B,1,L) -> feature map (B,C,L') and a pooled embedding (B,D).
+
+    pool: 'gap' (global average, v1) or 'attn' (attention pooling, v2 -- position-aware).
+    """
+    def __init__(s, d_model=128, pool='gap'):
         super().__init__()
         s.stem = nn.Sequential(nn.Conv1d(1, 24, 11, padding=5), nn.BatchNorm1d(24), nn.ReLU(), nn.AvgPool1d(2))
         s.ms = nn.Sequential(_Incep(24, 48), nn.AvgPool1d(2), _Dil(48, 64, 2), _Dil(64, d_model, 4), nn.AvgPool1d(2))
-        s.d_model = d_model
+        s.d_model = d_model; s.pool = pool
+        s.attn = _AttnPool(d_model) if pool == 'attn' else None
     def forward(s, x):
         fmap = s.ms(s.stem(x))          # (B, d_model, L')
-        emb = fmap.mean(-1)             # (B, d_model) global average pool
+        emb = s.attn(fmap) if s.pool == 'attn' else fmap.mean(-1)   # (B, d_model)
         return fmap, emb
 
 
@@ -75,9 +94,9 @@ class SILANet(nn.Module):
     'shared'/'private' always both built; if one is disabled it is zeroed in the head so
     capacity is matched but its gradient path is cut (controlled ablation).
     """
-    def __init__(s, n_classes, d_model=128, d_rep=64, components=('shared', 'private', 'ssl')):
+    def __init__(s, n_classes, d_model=128, d_rep=64, components=('shared', 'private', 'ssl'), pool='gap'):
         super().__init__()
-        s.enc = MultiScaleEncoder(d_model)
+        s.enc = MultiScaleEncoder(d_model, pool=pool)
         s.E_s = _Proj(d_model, d_rep)         # shared / common leakage
         s.E_p = _Proj(d_model, d_rep)         # implementation-specific
         s.use_shared = 'shared' in components
