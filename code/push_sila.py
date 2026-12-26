@@ -13,8 +13,9 @@ import os, sys, json, time, shutil, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HERE)
 USER = os.environ.get("KAGGLE_USERNAME", "vidhunks")
-EXP = sys.argv[1] if len(sys.argv) > 1 else "smoke"
-SEEDS = sys.argv[2] if len(sys.argv) > 2 else ""   # optional, e.g. "0,1,2,3,4"
+_args = [a for a in sys.argv[1:] if not a.startswith("-")]   # positional args (flags excluded)
+EXP = _args[0] if _args else "smoke"
+SEEDS = _args[1] if len(_args) > 1 else ""   # optional, e.g. "0,1,2,3,4"
 # EXP may be a '+'-joined pair; make a Kaggle-valid slug (lowercase, digits, hyphens only)
 _slugbase = EXP.replace("_", "-").replace("+", "-and-")
 if SEEDS: _slugbase += "-s%d" % len(SEEDS.split(","))
@@ -29,7 +30,32 @@ def kag(*args, capture=False, check=True):
     if check and r.returncode != 0: sys.exit("kaggle failed: %s" % " ".join(args))
     return ""
 
+def poll(kid):
+    """Poll a kernel's status robustly. Only break on a genuine KernelWorkerStatus terminal
+    state -- never on a transient network traceback (which may contain the word 'error')."""
+    import re
+    while True:
+        raw = kag("kernels", "status", kid, capture=True, check=False)
+        m = re.search(r"KernelWorkerStatus\.(\w+)", raw)
+        state = (m.group(1).lower() if m else "")
+        print(time.strftime("%H:%M:%S"), "status:", state or "(no state - transient)", flush=True)
+        if state in ("complete", "error", "cancelacknowledged"):
+            return state
+        time.sleep(60)
+
+def pull_outputs(exp):
+    outdir = os.path.join(REPO_ROOT, "results", "SILA", exp); os.makedirs(outdir, exist_ok=True)
+    kag("kernels", "output", "%s/%s" % (USER, SLUG), "-p", outdir, check=False)
+    print("outputs ->", outdir, flush=True)
+    for f in sorted(os.listdir(outdir)):
+        if f.endswith(".json"): print("  ", f)
+
 def main():
+    # poll-only mode: reattach to an already-pushed kernel and pull when it genuinely finishes.
+    #   python push_sila.py <exp> --poll   (optionally <seeds> before --poll)
+    if "--poll" in sys.argv:
+        print("poll-only for %s/%s" % (USER, SLUG), flush=True)
+        poll("%s/%s" % (USER, SLUG)); pull_outputs(EXP); return
     work = os.path.join(HERE, "push_%s" % EXP); os.makedirs(work, exist_ok=True)
     # bake EXP into the kernel copy
     src = open(os.path.join(HERE, "sila_kernel.py")).read()
@@ -45,16 +71,8 @@ def main():
     json.dump(meta, open(os.path.join(work, "kernel-metadata.json"), "w"), indent=2)
     kag("kernels", "push", "-p", work)
     print("pushed %s/%s; polling..." % (USER, SLUG), flush=True)
-    while True:
-        st = kag("kernels", "status", "%s/%s" % (USER, SLUG), capture=True, check=False).lower()
-        print(time.strftime("%H:%M:%S"), "status:", st.strip()[:120], flush=True)
-        if any(k in st for k in ("complete", "error", "cancelacknowledged")): break
-        time.sleep(60)
-    outdir = os.path.join(REPO_ROOT, "results", "SILA", EXP); os.makedirs(outdir, exist_ok=True)
-    kag("kernels", "output", "%s/%s" % (USER, SLUG), "-p", outdir, check=False)
-    print("outputs ->", outdir, flush=True)
-    for f in sorted(os.listdir(outdir)):
-        if f.endswith(".json"): print("  ", f)
+    poll("%s/%s" % (USER, SLUG))
+    pull_outputs(EXP)
 
 if __name__ == "__main__":
     main()
