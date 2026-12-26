@@ -57,6 +57,10 @@ def main():
         rows = S.run_fewshot(PQM, "pqm4", seeds=(0, 1, 2), epochs=25, ssl_pretrain_ep=15,
                              on_update=lambda r: dump({"exp": EXP, "rows": r, "partial": True}))
         out["rows"] = rows
+    elif EXP == "transfer":
+        rows = S.run_transfer(REF, PQM, seeds=(0, 1, 2), pre_epochs=25, ft_epochs=25, ssl_pretrain_ep=15,
+                              on_update=lambda r: dump({"exp": EXP, "rows": r, "partial": True}))
+        out["rows"] = rows
     elif EXP == "a11_multiseed_ref":
         out["rows"] = S.run_indomain(REF, "reference", seeds=(0, 1, 2, 3, 4), epochs=25)
     elif EXP == "a11_multiseed_pqm4":

@@ -201,6 +201,61 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
             if on_update: on_update(rows)
     return rows
 
+
+def run_transfer(ref_root, pqm4_root, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0, 1, 2),
+                 pre_epochs=25, ft_epochs=25, ssl_pretrain_ep=15, on_update=None):
+    """Cross-implementation transfer: pretrain SILA on reference (abundant), few-shot on pqm4.
+
+    This is the core 'leakage-model portability' test. Three arms per pqm4 label fraction:
+      cnn            : CNN trained from scratch on `frac` pqm4 labels (plain baseline)
+      sila_scratch   : SILA from scratch on pqm4 (SSL on pqm4 unlabelled + `frac` labels)
+      sila_transfer  : SILA whose ENCODER was pretrained on reference, head RE-INIT for pqm4's
+                       class count, fine-tuned on `frac` pqm4 labels
+
+    arms 2 vs 3 isolate "pqm4 self-supervision" vs "reference transfer"; both use the same
+    `frac` pqm4 labels, so the comparison is clean.
+
+    Honesty guardrails:
+      - the transferred weights carry REPRESENTATION only -- the head is re-initialised, so we
+        never force reference's reduced-product labels onto pqm4's raw-product labels (C1).
+      - final-epoch model evaluated (no GE selection); multi-seed; report all three arms.
+    """
+    ref = load_impl(ref_root, 'reference')
+    pq = load_impl(pqm4_root, 'pqm4')
+    pq_pool = torch.tensor(pq['Xtr'])
+    ref_pool = torch.tensor(ref['Xtr'])
+    rows = []
+    for s in seeds:
+        # pretrain the transfer source ONCE per seed on reference (full labels + SSL)
+        src, _ = train_sila(ref, seed=s, epochs=pre_epochs, ssl_pretrain_ep=ssl_pretrain_ep,
+                            ssl_pool=ref_pool, verbose=False)
+        # drop the class-dependent head; everything else (encoder/E_s/E_p/proj/ssl_dec) transfers
+        src_state = {k: v for k, v in src.state_dict().items() if not k.startswith('head')}
+        for frac in fracs:
+            n = int(len(pq['Xtr']) * frac)
+            dsub = dict(pq); dsub['Xtr'] = pq['Xtr'][:n]; dsub['ytr'] = pq['ytr'][:n]
+            # arm 1: CNN from scratch on frac pqm4 labels
+            cnn = train_cnn(pq, seed=s, epochs=ft_epochs, frac=frac)
+            g = guessing_entropy(cnn, pq['Xat'], pq['bat'], pq['ta'], pq['hwf'], pq['nc'])
+            rows.append(dict(model='cnn', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
+                             ttd_stable=ttd_stable(g), target='pqm4'))
+            # arm 2: SILA from scratch on pqm4 (SSL on pqm4 unlabelled)
+            net2, va2 = train_sila(dsub, seed=s, epochs=ft_epochs, ssl_pretrain_ep=ssl_pretrain_ep,
+                                   ssl_pool=pq_pool, verbose=False)
+            g = guessing_entropy(net2, pq['Xat'], pq['bat'], pq['ta'], pq['hwf'], pq['nc'])
+            rows.append(dict(model='sila_scratch', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
+                             ttd_stable=ttd_stable(g), val_acc=round(va2, 3), target='pqm4'))
+            # arm 3: SILA transferred from reference (encoder warm-start, head re-init)
+            net3, va3 = train_sila(dsub, seed=s, epochs=ft_epochs, ssl_pretrain_ep=0,
+                                   init_state=src_state, verbose=False)
+            g = guessing_entropy(net3, pq['Xat'], pq['bat'], pq['ta'], pq['hwf'], pq['nc'])
+            rows.append(dict(model='sila_transfer', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
+                             ttd_stable=ttd_stable(g), val_acc=round(va3, 3), target='pqm4'))
+            log('  transfer->pqm4 frac=%.2f seed%d | cnn=%s scratch=%s xfer=%s'
+                % (frac, s, rows[-3]['ttd_stable'], rows[-2]['ttd_stable'], rows[-1]['ttd_stable']))
+            if on_update: on_update(rows)
+    return rows
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--data_root', default=r'G:\final-paper\data')
