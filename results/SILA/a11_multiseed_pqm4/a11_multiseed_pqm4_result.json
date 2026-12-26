@@ -1,0 +1,52 @@
+{
+  "exp": "a11_multiseed_pqm4",
+  "cuda": true,
+  "rows": [
+    {
+      "seed": 0,
+      "ge_final": 299.0,
+      "ttd_stable": -1,
+      "params": 231666,
+      "target": "pqm4",
+      "mode": "indomain",
+      "val_acc": 0.222
+    },
+    {
+      "seed": 1,
+      "ge_final": 308.4,
+      "ttd_stable": -1,
+      "params": 231666,
+      "target": "pqm4",
+      "mode": "indomain",
+      "val_acc": 0.207
+    },
+    {
+      "seed": 2,
+      "ge_final": 371.0,
+      "ttd_stable": -1,
+      "params": 231666,
+      "target": "pqm4",
+      "mode": "indomain",
+      "val_acc": 0.205
+    },
+    {
+      "seed": 3,
+      "ge_final": 314.0,
+      "ttd_stable": -1,
+      "params": 231666,
+      "target": "pqm4",
+      "mode": "indomain",
+      "val_acc": 0.223
+    },
+    {
+      "seed": 4,
+      "ge_final": 313.0,
+      "ttd_stable": -1,
+      "params": 231666,
+      "target": "pqm4",
+      "mode": "indomain",
+      "val_acc": 0.201
+    }
+  ],
+  "minutes": 20.2
+}
