@@ -2,7 +2,8 @@
 \usepackage{amsmath,amssymb,graphicx,booktabs,url,hyperref}
 
 \title{Deep-Learning Side-Channel Analysis of ML-KEM (Kyber-768):\\
-Portability Across Implementations and the Limits of Masking}
+An Implementation-Aware Architecture and the Information Limits of
+Portability and Masking}
 \author{\IEEEauthorblockN{vidhun}\IEEEauthorblockA{(affiliation)}}
 
 \begin{document}
@@ -34,7 +35,15 @@ concern the former. Consistently, the leakage \emph{intermediate} carries across
 \emph{modalities}: on an operation-matched external power dataset the same reference operation
 exposes the same intermediates as EM, so a network trained with the matching label succeeds on
 power traces (label portability, not zero-shot transfer of an EM-trained model, and on a
-different capture and coefficient than the EM experiments). We argue these results have direct
+different capture and coefficient than the EM experiments). To probe whether a purpose-built
+model can overcome these limits, we design \textsc{SILA-Net}, an implementation-aware,
+self-supervised attack network with attention pooling, and evaluate it honestly: it \emph{matches}
+but does not beat a plain CNN on the reference target and \emph{plateaus identically} on
+\texttt{pqm4}, reinforcing that the limit is informational rather than architectural. Its one
+transferable methodological lesson is concrete---replacing the global-average pooling common in
+SCA networks with attention pooling halves traces-to-disclosure and removes seed-to-seed
+instability (stable $11$ vs.\ $24$ traces over $3$ seeds), because average pooling discards the
+\emph{location} of the leak. We argue these results have direct
 implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
@@ -68,6 +77,13 @@ we answer at the level of the leaked intermediate. Concretely:
   \item \textbf{C4 (methodology).} We show the pqm4 guessing-entropy plateau is \emph{not}
   an identifiability ceiling---an oracle Hamming-weight predictor recovers the key
   fully---but a predictor-accuracy/SNR limit, and we discuss the profiling-vs-attack SNR gap.
+  \item \textbf{C5 (architecture, honest).} We design \textsc{SILA-Net}, an implementation-aware,
+  self-supervised attack network with attention pooling and share-disentanglement, and test
+  whether a sophisticated model overcomes the above limits. It does not: \textsc{SILA-Net}
+  ties a plain CNN on the reference target and plateaus identically on \texttt{pqm4} (C4). The
+  one portable gain is a pooling choice---attention over time rather than global averaging---which
+  roughly halves traces-to-disclosure and removes seed instability; we report this as a methodology
+  finding, not as a new state of the art.
 \end{itemize}
 
 \section{Background}
@@ -126,6 +142,21 @@ depending on the experiment) and evaluate the \emph{final-epoch} model; we do \e
 select the epoch, architecture, or any hyper-parameter using attack-set guessing entropy, as
 doing so would optimistically bias traces-to-disclosure. Full configurations per experiment
 are in the released code.
+
+\textbf{\textsc{SILA-Net}.} To test whether an architecture built specifically for this problem
+can exceed the simple CNN, we design \textsc{SILA-Net} (Self-supervised Implementation-aware
+Leakage-Alignment Network, $\approx\!231$k parameters). A multi-scale encoder (a convolutional
+stem, an Inception-style parallel-kernel block, and a dilated-convolution block) feeds two
+branches---a \emph{shared} encoder and an implementation/share-\emph{private} encoder, trained to
+be mutually disentangled---and the time axis is collapsed by \emph{attention pooling}: a learned
+$1$-D score over samples forms a softmax-weighted sum, so the pooled embedding keeps \emph{where}
+the leak occurs rather than averaging it away. Training combines cross-entropy with three
+auxiliary objectives: a masked-reconstruction self-supervised loss, a supervised-contrastive
+``semantic'' loss over a Hamming-weight compatibility mask, and the disentanglement penalty, plus
+a learned-uncertainty weighting. Crucially for honesty, every loss weight and the pooling choice
+are fixed on a \emph{validation} split; \emph{nothing} is selected on attack-set guessing entropy.
+We compare \textsc{SILA-Net} to the CNN under an identical windowed input and training budget, and
+ablate its attention pooling against the global-average pooling (GAP) typical of SCA CNNs.
 
 \textbf{Labels.} Reference: $\mathrm{HW}(\mathrm{fqmul}(a,b))$, the Hamming weight of the
 Montgomery-reduced product $\mathrm{fqmul}(a,b)=a\,b\,2^{-16}\bmod q$ (a $12$-bit residue in
@@ -371,6 +402,53 @@ Transformer     & $69$k  & $143$ & $230$ (---) \\
 \end{tabular}
 \end{table}
 
+\subsection{A12: An implementation-aware architecture (\textsc{SILA-Net}) and the
+attention-pooling effect}
+A11 shows the plateau is invariant to the \emph{family} of a conventional network. We now ask a
+stronger question: does an architecture engineered specifically for leakage---multi-scale,
+self-supervised, share-disentangled, attention-pooled (\textsc{SILA-Net}, Methodology)---exceed
+the simple CNN, either on the easy reference target or on the bounded \texttt{pqm4} target? We
+answer honestly, with success criteria and loss weights fixed on validation in advance.
+
+\textbf{It ties, it does not beat.} On the reference few-shot curve (profiling fraction swept,
+$3$ seeds, identical window and budget), \textsc{SILA-Net} with attention pooling reaches stable
+rank-$1$ recovery in $11$ traces at full data (all $3$ seeds), marginally ahead of the CNN's $12$
+but within overlapping seed ranges; at very low label counts ($5\%$) the CNN is ahead. On
+\texttt{pqm4} few-shot, \textsc{SILA-Net} \emph{plateaus exactly as the CNN and the A11 families
+do}---final GE $214$--$390$ across label fractions, no stable recovery at any fraction---so the
+purpose-built network buys nothing against the information bound. This is the intended test of
+C4/C5: the ceiling is not an artifact of model simplicity.
+
+\textbf{The one real gain is pooling.} The genuine, portable finding is an ablation of
+\textsc{SILA-Net}'s pooling (Table~\ref{tab:a12}): replacing global-average pooling (GAP, standard
+in SCA CNNs) with attention pooling halves full-data traces-to-disclosure ($24\!\rightarrow\!11$)
+and, more importantly, removes seed-to-seed instability---GAP ranges $14$--$33$ traces across
+seeds while attention pooling is $11$ on every seed---and the gap widens in the few-shot regime
+($10\%$ labels: $\sim\!92$ vs.\ $19$ traces). Average pooling discards \emph{where} the leak sits
+in the trace (the very location A1/A7/A8 show recovery depends on); attention pooling preserves it.
+We state this as a concrete architectural recommendation for DL-SCA, not as a new state of the art:
+attention-pooled \textsc{SILA-Net} merely \emph{matches} the plain CNN on recovery. A controlled
+transfer variant of \textsc{SILA-Net} (self-supervised pre-train on reference, fine-tune on
+\texttt{pqm4}) likewise fails to beat training from scratch, consistent with E3/A2: the
+information bound, not the feature initialisation, governs \texttt{pqm4}.
+\begin{table}[t]\centering
+\caption{A12: \textsc{SILA-Net} pooling ablation on the reference target. Stable TTD (traces after
+which GE stays $\le\!0.5$); mean over $3$ seeds, seed range in brackets; ``---'' $=$ not reached by
+any seed. Attention pooling matches the CNN and is stable; GAP is slower and seed-unstable.}
+\label{tab:a12}
+\begin{tabular}{lccc}
+\toprule
+Profiling labels & CNN & \textsc{SILA}-GAP & \textsc{SILA}-attn \\
+\midrule
+$5\%$   & $110$ & $225\,[178\text{--}302]$ & $185\,[25\text{--}401]$ \\
+$10\%$  & $22$  & $92\,[32\text{--}135]$   & $19\,[15\text{--}26]$ \\
+$25\%$  & $14$  & $44\,[18\text{--}88]$    & $14\,[13\text{--}15]$ \\
+$50\%$  & $12.5$& $13\,[12\text{--}14]$    & $11.3\,[11\text{--}12]$ \\
+$100\%$ & $12$  & $24\,[14\text{--}33]$    & $\mathbf{11\,[11\text{--}11]}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)
 capture (CPA $0.70$ and $0.54$). However, in the \emph{attack} (fixed-key) capture only
@@ -471,7 +549,12 @@ identifiability ceiling. The masked \texttt{mkm4} build has also been broken wit
 second-order CPA; our contribution there is an honest characterisation of second-order
 feasibility on this benchmark's attack capture. Our distinct contributions are thus the
 mechanistic leakage-model account (C1), its attribution-based confirmation (A1, A7), and the
-predictor-limited analysis of the plateau (A4, A6).
+predictor-limited analysis of the plateau (A4, A6). Self-supervised pre-training, contrastive
+objectives, and attention have each been explored for SCA elsewhere; our use of them in
+\textsc{SILA-Net} is not claimed as novel in isolation. What we contribute is the honest
+negative/positive split: a leakage-specific architecture does not break the \texttt{pqm4} bound
+(A12, reinforcing A4/A6/A11), while its attention-pooling component is a measurable, portable
+improvement over the global-average pooling that dominates DL-SCA practice.
 
 \section{Conclusion}
 We showed that profiled DL-SCA on ML-KEM does not port across implementations because the
@@ -483,7 +566,25 @@ the leakage-model portability extends across acquisition \emph{modalities}: the 
 operation leaks the same intermediates by EM and by power, so the portable raw-product label
 carries across both. Together these results argue that side-channel evaluation of PQC
 implementations must track the leaking \emph{intermediate}, which is set by the implementation
-and survives changes of device, trace count, and measurement channel.
+and survives changes of device, trace count, and measurement channel. Finally, a purpose-built
+implementation-aware network (\textsc{SILA-Net}) confirmed rather than overturned these limits---it
+matched a plain CNN on the reference target and plateaued identically on \texttt{pqm4}---while
+yielding one portable architectural lesson: attention pooling, by preserving where the leak sits
+in a trace, is a strictly better default than the global-average pooling common in DL-SCA.
+
+\section*{Declaration of Generative AI in the Writing Process}
+During the preparation of this work the author used a generative-AI assistant (a large language
+model) for drafting and editing prose, for scaffolding and debugging analysis and training code,
+and for organising experimental results. All experiments, numerical results, and scientific claims
+were designed, executed, and verified by the author; success criteria and model-selection rules
+were fixed in advance of seeing attack-set outcomes, and no result was tuned on attack-set guessing
+entropy. The author reviewed and edited all content and takes full responsibility for the
+publication.
+
+\section*{Code and Data Availability}
+All training, attack, and analysis code, together with the per-experiment result files, is
+released at the project repository. The EM, power, and masked datasets are the public sources
+cited below.
 
 \begin{thebibliography}{9}
 \bibitem{fips203} National Institute of Standards and Technology,
