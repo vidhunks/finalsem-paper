@@ -66,6 +66,8 @@ def run_single(exp, S, B, REF, PQM):
     elif exp == "transfer":
         out["rows"] = S.run_transfer(REF, PQM, seeds=SEEDS or (0, 1, 2), pre_epochs=25, ft_epochs=25,
                                      ssl_pretrain_ep=15, on_update=upd)
+    elif exp == "ablation_ref":
+        out["rows"] = S.run_ablation(REF, "reference", seeds=SEEDS or (0, 1, 2), epochs=25, on_update=upd)
     elif exp == "a11_multiseed_ref":
         out["rows"] = S.run_indomain(REF, "reference", seeds=(0, 1, 2, 3, 4), epochs=25)
     elif exp == "a11_multiseed_pqm4":

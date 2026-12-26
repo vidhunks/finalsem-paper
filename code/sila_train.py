@@ -216,6 +216,36 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
     return rows
 
 
+def run_ablation(root, target='reference', seeds=(0, 1, 2), epochs=25, on_update=None):
+    """SILA-Net component ablation at FULL data (attention pooling throughout).
+
+    Adds one component at a time so each contribution is visible. All configs share the
+    architecture and the attention pooling; they differ only in which auxiliary losses are on.
+    We report validation accuracy (the model-selection signal) AND attack GE/TTD, for every
+    config and every seed -- no config is selected on attack GE.
+    """
+    data = load_impl(root, target); rows = []
+    configs = [
+        ('ce_only',   ('shared', 'private'), dict(sem=0.0, ssl=0.0, dis=0.00, unc=0.00)),
+        ('+semantic', ('shared', 'private'), dict(sem=0.1, ssl=0.0, dis=0.00, unc=0.00)),
+        ('+disentangle', ('shared', 'private'), dict(sem=0.1, ssl=0.0, dis=0.05, unc=0.00)),  # == v2 full
+        ('+ssl',      ('shared', 'private', 'ssl'), dict(sem=0.1, ssl=0.5, dis=0.05, unc=0.00)),
+        ('+uncertainty', ('shared', 'private'), dict(sem=0.1, ssl=0.0, dis=0.05, unc=0.05)),
+    ]
+    for s in seeds:
+        for name, comps, w in configs:
+            spre = 15 if 'ssl' in comps else 0
+            net, va = train_sila(data, seed=s, epochs=epochs, components=comps, w=w, pool='attn',
+                                 ssl_pretrain_ep=spre, verbose=False)
+            g = guessing_entropy(net, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
+            rows.append(dict(model='sila', config=name, seed=s, ge_final=round(float(g[-1]), 2),
+                             ttd_stable=ttd_stable(g), val_acc=round(va, 3), target=target))
+            log('  ablation %s seed%d | val_acc=%.3f GE=%.2f TTD=%s'
+                % (name, s, va, rows[-1]['ge_final'], rows[-1]['ttd_stable']))
+            if on_update: on_update(rows)
+    return rows
+
+
 def run_transfer(ref_root, pqm4_root, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0, 1, 2),
                  pre_epochs=25, ft_epochs=25, ssl_pretrain_ep=15, pool='attn', w=None, on_update=None):
     """Cross-implementation transfer: pretrain SILA on reference (abundant), few-shot on pqm4.
