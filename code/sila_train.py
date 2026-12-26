@@ -188,18 +188,25 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
     full_pool = torch.tensor(data['Xtr'])  # ALL profiling traces, used UNLABELLED for SSL
     skw = dict(pool=pool)
     if w is not None: skw['w'] = w       # optional CE-dominant recipe (chosen on validation)
-    for frac in fracs:
-        for s in seeds:
+    for s in seeds:
+        # SSL pretraining on the full unlabelled pool is IDENTICAL across label fractions for a
+        # given seed, so do it ONCE per seed and reuse (a ~6x cut in SSL compute; same protocol).
+        pre_state = None
+        if ssl_pretrain_ep:
+            pnet, _ = train_sila(data, seed=s, epochs=0, ssl_pretrain_ep=ssl_pretrain_ep,
+                                 ssl_pool=full_pool, verbose=False, **skw)
+            pre_state = {k: v.detach().cpu().clone() for k, v in pnet.state_dict().items()}
+        for frac in fracs:
             # CNN baseline on frac labels
             cnn = train_cnn(data, seed=s, epochs=epochs, frac=frac)
             g = guessing_entropy(cnn, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
             rows.append(dict(model='cnn', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), target=target))
-            # SILA: SSL pretrain on ALL unlabelled traces, then supervise on frac labels only
+            # SILA: warm-start from the per-seed SSL pretrain, then supervise on frac labels only
             dsub = dict(data); dsub['Xtr'] = data['Xtr'][:int(len(data['Xtr']) * frac)]
             dsub['ytr'] = data['ytr'][:int(len(data['ytr']) * frac)]
-            net, va = train_sila(dsub, seed=s, epochs=epochs, ssl_pretrain_ep=ssl_pretrain_ep,
-                                 ssl_pool=full_pool, verbose=False, **skw)
+            net, va = train_sila(dsub, seed=s, epochs=epochs, ssl_pretrain_ep=0,
+                                 init_state=pre_state, verbose=False, **skw)
             g = guessing_entropy(net, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
             rows.append(dict(model='sila', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), val_acc=round(va, 3), target=target))

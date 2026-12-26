@@ -14,7 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HERE)
 USER = os.environ.get("KAGGLE_USERNAME", "vidhunks")
 EXP = sys.argv[1] if len(sys.argv) > 1 else "smoke"
-SLUG = "sila-%s" % EXP.replace("_", "-")
+# EXP may be a '+'-joined pair; make a Kaggle-valid slug (lowercase, digits, hyphens only)
+SLUG = "sila-%s" % EXP.replace("_", "-").replace("+", "-and-")
 DATASETS = ["%s/mlkem-ref-profiled" % USER, "%s/mlkem-em-pqm4" % USER]
 
 def kag(*args, capture=False, check=True):
