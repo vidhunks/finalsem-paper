@@ -45,14 +45,16 @@ def run_single(exp, S, B, REF, PQM):
     cev = dict(sem=0.1, ssl=0.0, dis=0.05, unc=0.0)   # v2 CE-dominant recipe
     upd = lambda r: dump({"exp": exp, "rows": r, "partial": True})
     out = {"exp": exp, "cuda": torch.cuda.is_available()}
+    _sd = os.environ.get("SILA_SEEDS")   # optional override, e.g. "0,1,2,3,4"
+    SEEDS = tuple(int(x) for x in _sd.split(",")) if _sd else None
     if exp == "smoke":
         out["rows"] = S.run_indomain(REF, "reference", seeds=(0,), epochs=10)
     elif exp == "fewshot_ref":
-        out["rows"] = S.run_fewshot(REF, "reference", seeds=(0, 1, 2), epochs=25, ssl_pretrain_ep=15, on_update=upd)
+        out["rows"] = S.run_fewshot(REF, "reference", seeds=SEEDS or (0, 1, 2), epochs=25, ssl_pretrain_ep=15, on_update=upd)
     elif exp == "fewshot_pqm4":
         out["rows"] = S.run_fewshot(PQM, "pqm4", seeds=(0, 1, 2), epochs=25, ssl_pretrain_ep=15, on_update=upd)
     elif exp == "fewshot_ref_v2":
-        out["rows"] = S.run_fewshot(REF, "reference", seeds=(0, 1, 2), epochs=25, ssl_pretrain_ep=15,
+        out["rows"] = S.run_fewshot(REF, "reference", seeds=SEEDS or (0, 1, 2), epochs=25, ssl_pretrain_ep=15,
                                     pool="attn", w=cev, on_update=upd)
     elif exp == "fewshot_pqm4_v2":
         out["rows"] = S.run_fewshot(PQM, "pqm4", seeds=(0, 1, 2), epochs=25, ssl_pretrain_ep=15,
@@ -62,7 +64,7 @@ def run_single(exp, S, B, REF, PQM):
     elif exp == "baselines_pqm4":
         out["rows"] = B.run_baselines(PQM, "pqm4", seeds=(0, 1, 2), epochs=25, on_update=upd)
     elif exp == "transfer":
-        out["rows"] = S.run_transfer(REF, PQM, seeds=(0, 1, 2), pre_epochs=25, ft_epochs=25,
+        out["rows"] = S.run_transfer(REF, PQM, seeds=SEEDS or (0, 1, 2), pre_epochs=25, ft_epochs=25,
                                      ssl_pretrain_ep=15, on_update=upd)
     elif exp == "a11_multiseed_ref":
         out["rows"] = S.run_indomain(REF, "reference", seeds=(0, 1, 2, 3, 4), epochs=25)
