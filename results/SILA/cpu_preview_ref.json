@@ -1,0 +1,56 @@
+[
+  {
+    "model": "CNN",
+    "frac": 0.05,
+    "ge_final": 1.0,
+    "ttd": -1
+  },
+  {
+    "model": "SILA-gap",
+    "frac": 0.05,
+    "ge_final": 1184.7,
+    "ttd": -1
+  },
+  {
+    "model": "SILA-attn",
+    "frac": 0.05,
+    "ge_final": 9.0,
+    "ttd": -1
+  },
+  {
+    "model": "CNN",
+    "frac": 0.25,
+    "ge_final": 1.0,
+    "ttd": -1
+  },
+  {
+    "model": "SILA-gap",
+    "frac": 0.25,
+    "ge_final": 0.0,
+    "ttd": 639
+  },
+  {
+    "model": "SILA-attn",
+    "frac": 0.25,
+    "ge_final": 0.0,
+    "ttd": 273
+  },
+  {
+    "model": "CNN",
+    "frac": 1.0,
+    "ge_final": 0.0,
+    "ttd": 19
+  },
+  {
+    "model": "SILA-gap",
+    "frac": 1.0,
+    "ge_final": 0.0,
+    "ttd": 140
+  },
+  {
+    "model": "SILA-attn",
+    "frac": 1.0,
+    "ge_final": 0.0,
+    "ttd": 20
+  }
+]
