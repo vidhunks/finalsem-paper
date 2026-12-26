@@ -1,0 +1,79 @@
+{
+  "exp": "baselines_ref",
+  "cuda": true,
+  "rows": [
+    {
+      "model": "resnet1d",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 15,
+      "params": 243533,
+      "target": "reference"
+    },
+    {
+      "model": "resnet1d",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "params": 243533,
+      "target": "reference"
+    },
+    {
+      "model": "resnet1d",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "params": 243533,
+      "target": "reference"
+    },
+    {
+      "model": "inceptiontime",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "params": 406413,
+      "target": "reference"
+    },
+    {
+      "model": "inceptiontime",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "params": 406413,
+      "target": "reference"
+    },
+    {
+      "model": "inceptiontime",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "params": 406413,
+      "target": "reference"
+    },
+    {
+      "model": "tcn",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "params": 111725,
+      "target": "reference"
+    },
+    {
+      "model": "tcn",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "params": 111725,
+      "target": "reference"
+    },
+    {
+      "model": "tcn",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "params": 111725,
+      "target": "reference"
+    }
+  ],
+  "minutes": 78.8
+}
