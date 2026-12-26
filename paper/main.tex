@@ -413,7 +413,13 @@ answer honestly, with success criteria and loss weights fixed on validation in a
 \textbf{It ties, it does not beat.} On the reference few-shot curve (profiling fraction swept,
 $3$ seeds, identical window and budget), \textsc{SILA-Net} with attention pooling reaches stable
 rank-$1$ recovery in $11$ traces at full data (all $3$ seeds), marginally ahead of the CNN's $12$
-but within overlapping seed ranges; at very low label counts ($5\%$) the CNN is ahead. On
+but within overlapping seed ranges; at very low label counts ($5\%$) the CNN is ahead. A
+full-scale, $3$-seed comparison against standard SCA/time-series backbones on the reference target
+places \textsc{SILA-Net} level with the strongest of them---InceptionTime reaches stable TTD $11$
+($11$--$12$), a dilated TCN $13$ (all seeds), ResNet-1D $14$ ($13$--$15$), the CNN $12$---so every
+modern backbone recovers the key within $11$--$15$ traces and none dominates, reinforcing that the
+reference target is information-rich, not architecture-limited, and that pooling (below) is the
+only design choice that materially moves recovery. On
 \texttt{pqm4} few-shot, \textsc{SILA-Net} \emph{plateaus exactly as the CNN and the A11 families
 do}---final GE $214$--$390$ across label fractions, no stable recovery at any fraction---so the
 purpose-built network buys nothing against the information bound. This is the intended test of
