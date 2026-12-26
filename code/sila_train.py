@@ -217,7 +217,7 @@ def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0,
 
 
 def run_transfer(ref_root, pqm4_root, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0, 1, 2),
-                 pre_epochs=25, ft_epochs=25, ssl_pretrain_ep=15, on_update=None):
+                 pre_epochs=25, ft_epochs=25, ssl_pretrain_ep=15, pool='attn', w=None, on_update=None):
     """Cross-implementation transfer: pretrain SILA on reference (abundant), few-shot on pqm4.
 
     This is the core 'leakage-model portability' test. Three arms per pqm4 label fraction:
@@ -238,11 +238,13 @@ def run_transfer(ref_root, pqm4_root, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), s
     pq = load_impl(pqm4_root, 'pqm4')
     pq_pool = torch.tensor(pq['Xtr'])
     ref_pool = torch.tensor(ref['Xtr'])
+    skw = dict(pool=pool)
+    if w is not None: skw['w'] = w
     rows = []
     for s in seeds:
         # pretrain the transfer source ONCE per seed on reference (full labels + SSL)
         src, _ = train_sila(ref, seed=s, epochs=pre_epochs, ssl_pretrain_ep=ssl_pretrain_ep,
-                            ssl_pool=ref_pool, verbose=False)
+                            ssl_pool=ref_pool, verbose=False, **skw)
         # drop the class-dependent head; everything else (encoder/E_s/E_p/proj/ssl_dec) transfers
         src_state = {k: v for k, v in src.state_dict().items() if not k.startswith('head')}
         for frac in fracs:
@@ -255,13 +257,13 @@ def run_transfer(ref_root, pqm4_root, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), s
                              ttd_stable=ttd_stable(g), target='pqm4'))
             # arm 2: SILA from scratch on pqm4 (SSL on pqm4 unlabelled)
             net2, va2 = train_sila(dsub, seed=s, epochs=ft_epochs, ssl_pretrain_ep=ssl_pretrain_ep,
-                                   ssl_pool=pq_pool, verbose=False)
+                                   ssl_pool=pq_pool, verbose=False, **skw)
             g = guessing_entropy(net2, pq['Xat'], pq['bat'], pq['ta'], pq['hwf'], pq['nc'])
             rows.append(dict(model='sila_scratch', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), val_acc=round(va2, 3), target='pqm4'))
             # arm 3: SILA transferred from reference (encoder warm-start, head re-init)
             net3, va3 = train_sila(dsub, seed=s, epochs=ft_epochs, ssl_pretrain_ep=0,
-                                   init_state=src_state, verbose=False)
+                                   init_state=src_state, verbose=False, **skw)
             g = guessing_entropy(net3, pq['Xat'], pq['bat'], pq['ta'], pq['hwf'], pq['nc'])
             rows.append(dict(model='sila_transfer', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
                              ttd_stable=ttd_stable(g), val_acc=round(va3, 3), target='pqm4'))
