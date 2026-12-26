@@ -1,0 +1,94 @@
+{
+  "pqm4_fewshot": [
+    {
+      "model": "CNN",
+      "frac": 0.1,
+      "ge_final": 210.0,
+      "ttd": -1
+    },
+    {
+      "model": "SILA-gap",
+      "frac": 0.1,
+      "ge_final": 186.0,
+      "ttd": -1
+    },
+    {
+      "model": "SILA-attn",
+      "frac": 0.1,
+      "ge_final": 1081.5,
+      "ttd": -1
+    },
+    {
+      "model": "CNN",
+      "frac": 1.0,
+      "ge_final": 129.0,
+      "ttd": -1
+    },
+    {
+      "model": "SILA-gap",
+      "frac": 1.0,
+      "ge_final": 242.0,
+      "ttd": -1
+    },
+    {
+      "model": "SILA-attn",
+      "frac": 1.0,
+      "ge_final": 293.0,
+      "ttd": -1
+    }
+  ],
+  "transfer": [
+    {
+      "model": "cnn",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 210.0,
+      "ttd_stable": -1,
+      "target": "pqm4"
+    },
+    {
+      "model": "sila_scratch",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 316.2,
+      "ttd_stable": -1,
+      "val_acc": 0.162,
+      "target": "pqm4"
+    },
+    {
+      "model": "sila_transfer",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 357.3,
+      "ttd_stable": -1,
+      "val_acc": 0.225,
+      "target": "pqm4"
+    },
+    {
+      "model": "cnn",
+      "frac": 1.0,
+      "seed": 0,
+      "ge_final": 129.0,
+      "ttd_stable": -1,
+      "target": "pqm4"
+    },
+    {
+      "model": "sila_scratch",
+      "frac": 1.0,
+      "seed": 0,
+      "ge_final": 307.0,
+      "ttd_stable": -1,
+      "val_acc": 0.206,
+      "target": "pqm4"
+    },
+    {
+      "model": "sila_transfer",
+      "frac": 1.0,
+      "seed": 0,
+      "ge_final": 311.0,
+      "ttd_stable": -1,
+      "val_acc": 0.206,
+      "target": "pqm4"
+    }
+  ]
+}
