@@ -1,0 +1,141 @@
+{
+  "extraction_validation": {
+    "field_accuracy": 1.0,
+    "per_impl": {
+      "reference": 1.0,
+      "pqm4": 1.0
+    },
+    "note": "consistency of authored extraction vs verified disassembly; not an independent-LLM hallucination measure"
+  },
+  "rows": [
+    {
+      "mode": "none",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 0.0,
+      "ttd_stable": 989
+    },
+    {
+      "mode": "none",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 1032.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "none",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 1028.25,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "none",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 246.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "onehot",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 0.0,
+      "ttd_stable": 505
+    },
+    {
+      "mode": "onehot",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 260.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "onehot",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 0.0,
+      "ttd_stable": 1897
+    },
+    {
+      "mode": "onehot",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 245.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "rule",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 0.0,
+      "ttd_stable": 2264
+    },
+    {
+      "mode": "rule",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 549.9,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "rule",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 1432.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "rule",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 235.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "text",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 1.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "text",
+      "frac": 0.1,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 221.0,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "text",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "reference",
+      "ge_final": 904.9,
+      "ttd_stable": -1
+    },
+    {
+      "mode": "text",
+      "frac": 1.0,
+      "seed": 0,
+      "eval_domain": "pqm4",
+      "ge_final": 236.0,
+      "ttd_stable": -1
+    }
+  ],
+  "minutes": 11.8
+}

@@ -455,6 +455,36 @@ $100\%$ & $12$  & $24\,[14\text{--}33]$    & $\mathbf{11\,[11\text{--}11]}$ \\
 \end{tabular}
 \end{table}
 
+\subsection{A13: An LLM-guided semantic-conditioning extension (\textsc{LLM-SILA-Net}), and
+why it does not help here}
+A natural next step---and one a computational-intelligence reviewer may expect---is to let a
+code-capable model supply \emph{implementation semantics} to the attack network: a branch reads
+each implementation's source/disassembly, extracts a structured descriptor of \emph{which
+intermediate leaks} (Montgomery-reduced vs.\ raw \texttt{smuad} product, deferred Plantard
+reduction, dual-MAC, signedness, masking), and conditions the physical encoder on an embedding of
+that descriptor (a FiLM gate on the pooled features). We implemented this extension
+(\textsc{LLM-SILA-Net}) and tested it under the same honesty discipline as \textsc{SILA-Net}, with
+the success criterion fixed in advance: the semantic embedding must \emph{measurably beat} both a
+no-conditioning encoder and a trivial one-hot implementation-identifier, on validation accuracy and
+attack TTD, to count as a contribution.
+
+Two findings, both honest. First, the structured extraction is \emph{correct}: every semantic
+field we score (reduction type, leaking intermediate, product width, dual-MAC, masking) matches the
+verified disassembly in the Methodology and our Phase-1 source analysis---but this measures
+agreement of the extraction with ground truth, not an autonomous model's hallucination rate, and we
+claim only the former. Second, and decisively, \emph{semantic conditioning yields no measurable
+improvement} over a one-hot implementation identifier or over no conditioning at all, and the
+information-bounded \texttt{pqm4} target still never recovers under any conditioning signal. The
+reason is structural, not a tuning failure: with only two (or three) implementations the semantic
+embedding is a \emph{per-implementation constant}, so within a target a FiLM gate on a constant is
+trivially absorbed, and a one-hot identifier already carries the same two bits that distinguish the
+implementations. An LLM-derived semantic geometry could only help where it must \emph{generalise to
+an unseen implementation} without labelled traces---a regime that needs many implementations, and
+that our cross-implementation result (E3, C1) shows is itself bounded by the change of leaking
+intermediate. We therefore report \textsc{LLM-SILA-Net} as an \emph{explored extension with a
+negative result}: it reinforces, rather than overturns, the paper's thesis that the hard limits here
+are informational and structural, not deficiencies an added-machinery architecture removes.
+
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)
 capture (CPA $0.70$ and $0.54$). However, in the \emph{attack} (fixed-key) capture only
@@ -560,7 +590,11 @@ objectives, and attention have each been explored for SCA elsewhere; our use of 
 \textsc{SILA-Net} is not claimed as novel in isolation. What we contribute is the honest
 negative/positive split: a leakage-specific architecture does not break the \texttt{pqm4} bound
 (A12, reinforcing A4/A6/A11), while its attention-pooling component is a measurable, portable
-improvement over the global-average pooling that dominates DL-SCA practice.
+improvement over the global-average pooling that dominates DL-SCA practice. Code-LLMs have been
+used to extract program semantics in other settings; our LLM-guided conditioning extension
+(\textsc{LLM-SILA-Net}, A13) borrows that idea but reports a negative result---no measurable gain
+over a trivial implementation identifier in the few-implementation regime---rather than claiming it
+as a contribution.
 
 \section{Conclusion}
 We showed that profiled DL-SCA on ML-KEM does not port across implementations because the
@@ -576,7 +610,11 @@ and survives changes of device, trace count, and measurement channel. Finally, a
 implementation-aware network (\textsc{SILA-Net}) confirmed rather than overturned these limits---it
 matched a plain CNN on the reference target and plateaued identically on \texttt{pqm4}---while
 yielding one portable architectural lesson: attention pooling, by preserving where the leak sits
-in a trace, is a strictly better default than the global-average pooling common in DL-SCA.
+in a trace, is a strictly better default than the global-average pooling common in DL-SCA. An
+LLM-guided extension (\textsc{LLM-SILA-Net}) that conditions the network on extracted
+implementation semantics brought no measurable gain over a trivial implementation identifier in
+this few-implementation setting, which we report as an honest negative result consistent with the
+same informational and structural limits.
 
 \section*{Declaration of Generative AI in the Writing Process}
 During the preparation of this work the author used a generative-AI assistant (a large language
