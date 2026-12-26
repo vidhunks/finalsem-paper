@@ -68,6 +68,12 @@ def run_single(exp, S, B, REF, PQM):
                                      ssl_pretrain_ep=15, on_update=upd)
     elif exp == "ablation_ref":
         out["rows"] = S.run_ablation(REF, "reference", seeds=SEEDS or (0, 1, 2), epochs=25, on_update=upd)
+    elif exp == "llm_cond":
+        import sila_llm as Lm
+        res = Lm.run_llm_cond(REF, PQM, modes=("none", "onehot", "rule", "text"),
+                              fracs=(0.05, 0.1, 0.25, 1.0), seeds=SEEDS or (0, 1, 2),
+                              epochs=25, on_update=upd)
+        out["rows"] = res["rows"]; out["extraction_validation"] = res["extraction_validation"]
     elif exp == "a11_multiseed_ref":
         out["rows"] = S.run_indomain(REF, "reference", seeds=(0, 1, 2, 3, 4), epochs=25)
     elif exp == "a11_multiseed_pqm4":
