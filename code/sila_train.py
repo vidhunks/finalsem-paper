@@ -1,0 +1,156 @@
+"""SILA-Net training / evaluation driver (Phases 5-7).
+
+Self-contained engine the experiment runners import:
+  - load_impl(root,target)         : load one implementation (ref/pqm4) windowed at CPA POI
+  - train_sila(...)                : train SILA-Net with toggleable losses (CE/sem/ssl/dis/unc)
+  - guessing_entropy(...)          : GE curve over attack traces; ttd_stable
+  - run_indomain / run_fewshot / run_transfer
+
+Honesty guardrails baked in:
+  - all loss weights are fixed config, chosen on VALIDATION (a held-out split of profiling),
+    NEVER on attack-set GE.
+  - final-epoch model is evaluated (no epoch selection on GE).
+  - reports GE_final + stable TTD; multi-seed handled by the caller.
+
+CPU-runnable for smoke tests (tiny subset); full runs go to Kaggle GPU (sila_kernel).
+Data roots are arguments so the same code runs locally and on Kaggle.
+"""
+import os, time, json, argparse, numpy as np, torch, torch.nn as nn
+from sila_net import (SILANet, ce_loss, semantic_supcon, disentangle_loss,
+                      ssl_masked_recon, uncertainty_reg, same_domain_compat)
+
+Q = 3329; RINV = pow(65536, -1, Q)
+_HW = np.array([bin(i).count('1') for i in range(1 << 16)], np.int64)
+DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+log = lambda *a: print('[%s][SILA]' % time.strftime('%H:%M:%S'), *a, flush=True)
+
+def hw_fqmul(a, b): return _HW[(a.astype(np.int64) * b.astype(np.int64) % Q) * RINV % Q]
+def hw_hi16(a, b):  return _HW[((a.astype(np.int64) * b.astype(np.int64)) & 0xFFFFFFFF) >> 16 & 0xFFFF]
+TARGETS = {'reference': (hw_fqmul, 13), 'pqm4': (hw_hi16, 17)}
+
+def ttd_stable(g):
+    for idx in np.where(g <= 0.5)[0]:
+        if (g[idx:] <= 0.5).all(): return int(idx) + 1
+    return -1
+
+def snr_poi(T, y):
+    cls = np.unique(y); mu = T.mean(0); n = len(y)
+    between = np.zeros(T.shape[1]); wsum = np.zeros(T.shape[1])
+    for c in cls:
+        m = (y == c); nc = m.sum()
+        if nc < 2: continue
+        between += nc * (T[m].mean(0) - mu) ** 2; wsum += nc * T[m].var(0)
+    return int(np.nanargmax((between / n) / ((wsum / n) + 1e-12)))
+
+def load_impl(root, target, W=700):
+    """Load one implementation, window at its own CPA/SNR POI, z-score by profiling stats."""
+    hwf, nc = TARGETS[target]
+    Xtr = np.load(os.path.join(root, 'prof_traces.npy')).astype(np.float32)
+    a = np.load(os.path.join(root, 'prof_a0.npy')).reshape(-1)
+    b = np.load(os.path.join(root, 'prof_b0.npy')).reshape(-1)
+    Xat = np.load(os.path.join(root, 'atk_traces.npy')).astype(np.float32)
+    bat = np.load(os.path.join(root, 'atk_b0.npy')).reshape(-1)
+    ta = int(np.load(os.path.join(root, 'atk_a0.npy')).reshape(-1)[0])
+    ytr = hwf(a, b).astype(np.int64)
+    poi = snr_poi(Xtr, ytr); lo = max(0, poi - W // 2)
+    Xw = Xtr[:, lo:lo + W]; Xaw = Xat[:, lo:lo + W]
+    mu = Xw.mean(0, keepdims=True); sd = Xw.std(0, keepdims=True) + 1e-8
+    return dict(Xtr=((Xw - mu) / sd).astype(np.float32), ytr=ytr,
+                Xat=((Xaw - mu) / sd).astype(np.float32), bat=bat, ta=ta, nc=nc, hwf=hwf)
+
+def guessing_entropy(net, Xat, bat, ta, hwf, nc, n_orders=20):
+    net.eval(); Na = len(bat); cand = np.arange(Q)
+    pm = hwf(np.repeat(cand[:, None], Na, 1), np.repeat(bat[None, :], Q, 0))
+    with torch.no_grad():
+        lp = np.concatenate([torch.log_softmax(
+            net(torch.tensor(Xat[i:i + 512]).unsqueeze(1).to(DEV)), 1).cpu().numpy()
+            for i in range(0, Na, 512)])
+    contrib = lp[np.arange(Na)[None, :], pm]; accs = []; rng = np.random.RandomState(9)
+    for _ in range(n_orders):
+        pr = rng.permutation(Na); cum = np.cumsum(contrib[:, pr], 1)
+        accs.append((cum > cum[ta][None, :]).sum(0))
+    return np.mean(accs, 0)
+
+def train_sila(data, seed=0, epochs=25, batch=256, components=('shared', 'private', 'ssl'),
+               w=dict(sem=0.2, ssl=0.5, dis=0.1, unc=0.05), ssl_pretrain_ep=0,
+               val_frac=0.1, init_state=None, verbose=True):
+    """Train SILA-Net on one implementation's profiling set. Returns (net, val_acc).
+
+    ssl_pretrain_ep: optional self-supervised warmup epochs (unlabelled masked-recon).
+    init_state: optional state_dict to warm-start (for fine-tune transfer).
+    Validation split is carved from profiling ONLY; attack set is never touched in training.
+    """
+    torch.manual_seed(seed); np.random.seed(seed)
+    X = torch.tensor(data['Xtr']); Y = torch.tensor(data['ytr'])
+    n = len(X); nval = int(n * val_frac); perm = torch.randperm(n)
+    vi, ti = perm[:nval], perm[nval:]
+    Xt, Yt, Xv, Yv = X[ti], Y[ti], X[vi], Y[vi]
+    dom = torch.zeros(batch, dtype=torch.long)  # single-domain here; matrix caller mixes domains
+    net = SILANet(data['nc'], components=components).to(DEV)
+    net(torch.zeros(2, 1, X.shape[1]).to(DEV))
+    if init_state is not None: net.load_state_dict(init_state, strict=False)
+    opt = torch.optim.Adam(net.parameters(), 1e-3)
+    sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
+
+    # optional SSL pretraining (unlabelled)
+    for ep in range(ssl_pretrain_ep):
+        net.train(); pp = torch.randperm(len(Xt))
+        for i in range(0, len(Xt) - batch + 1, batch):
+            xb = Xt[pp[i:i + batch]].unsqueeze(1).to(DEV)
+            opt.zero_grad(); ssl_masked_recon(net, xb).backward(); opt.step()
+    if ssl_pretrain_ep: opt = torch.optim.Adam(net.parameters(), 1e-3); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
+
+    for ep in range(epochs):
+        net.train(); pp = torch.randperm(len(Xt))
+        for i in range(0, len(Xt) - batch + 1, batch):
+            idx = pp[i:i + batch]
+            xb = Xt[idx].unsqueeze(1).to(DEV); yb = Yt[idx].to(DEV)
+            _, _, z_s, z_p = net.encode(xb); logits = net.head(torch.cat([z_s, z_p], 1))
+            loss = ce_loss(logits, yb)
+            if 'shared' in components and w['sem'] > 0:
+                loss = loss + w['sem'] * semantic_supcon(net.proj(z_s), yb, dom.to(DEV), same_domain_compat)
+            if w['dis'] > 0 and 'shared' in components and 'private' in components:
+                loss = loss + w['dis'] * disentangle_loss(z_s, z_p)
+            if 'ssl' in components and w['ssl'] > 0:
+                loss = loss + w['ssl'] * ssl_masked_recon(net, xb)
+            if w['unc'] > 0:
+                loss = loss + w['unc'] * uncertainty_reg(net.forward_cal(xb))
+            opt.zero_grad(); loss.backward(); opt.step()
+        sch.step()
+    # validation accuracy (model-selection signal; NOT attack GE)
+    net.eval()
+    with torch.no_grad():
+        va = (net(Xv.unsqueeze(1).to(DEV)).argmax(1).cpu() == Yv).float().mean().item() if nval else float('nan')
+    if verbose: log('trained seed=%d ep=%d val_acc=%.3f (%s)' % (seed, epochs, va, ','.join(components)))
+    return net, va
+
+def _summ(net, data, seed, extra):
+    g = guessing_entropy(net, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
+    r = dict(seed=seed, ge_final=round(float(g[-1]), 2), ttd_stable=ttd_stable(g),
+             params=int(sum(p.numel() for p in net.parameters())))
+    r.update(extra); return r
+
+def run_indomain(root, target, seeds=(0,), **kw):
+    data = load_impl(root, target); rows = []
+    for s in seeds:
+        net, va = train_sila(data, seed=s, **kw)
+        rows.append(_summ(net, data, s, dict(target=target, mode='indomain', val_acc=round(va, 3))))
+        log('  indomain %s seed%d GE=%.2f TTD=%s' % (target, s, rows[-1]['ge_final'], rows[-1]['ttd_stable']))
+    return rows
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--data_root', default=r'G:\final-paper\data')
+    ap.add_argument('--target', default='reference')
+    ap.add_argument('--epochs', type=int, default=2)      # smoke default
+    ap.add_argument('--subset', type=int, default=3000)   # smoke: cap profiling
+    ap.add_argument('--smoke', action='store_true')
+    a = ap.parse_args()
+    root = os.path.join(a.data_root, 'upload2' if a.target == 'reference' else 'upload_pqm4', 'reference')
+    data = load_impl(root, a.target)
+    if a.subset and a.subset < len(data['Xtr']):
+        data['Xtr'] = data['Xtr'][:a.subset]; data['ytr'] = data['ytr'][:a.subset]
+    log('device=%s %s prof=%s nc=%d' % (DEV, a.target, data['Xtr'].shape, data['nc']))
+    net, va = train_sila(data, seed=0, epochs=a.epochs)
+    r = _summ(net, data, 0, dict(target=a.target, mode='smoke', val_acc=round(va, 3)))
+    log('SMOKE result:', json.dumps(r))
