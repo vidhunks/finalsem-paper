@@ -138,6 +138,62 @@ def run_indomain(root, target, seeds=(0,), **kw):
         log('  indomain %s seed%d GE=%.2f TTD=%s' % (target, s, rows[-1]['ge_final'], rows[-1]['ttd_stable']))
     return rows
 
+
+# ---------------------------------------------------------------- CNN baseline
+class CNNBaseline(nn.Module):
+    """Plain 4-block CNN (same family as the paper's attack model) for few-shot comparison."""
+    def __init__(s, nc):
+        super().__init__()
+        def blk(ci, co, k): return nn.Sequential(nn.Conv1d(ci, co, k, padding=k // 2), nn.BatchNorm1d(co), nn.ReLU(), nn.AvgPool1d(2))
+        s.f = nn.Sequential(blk(1, 16, 11), blk(16, 32, 11), blk(32, 64, 7))
+        s.h = nn.Sequential(nn.Flatten(), nn.LazyLinear(128), nn.ReLU(), nn.Linear(128, nc))
+    def forward(s, x): return s.h(s.f(x))
+
+
+def train_cnn(data, seed=0, epochs=25, batch=256, frac=1.0):
+    torch.manual_seed(seed); np.random.seed(seed)
+    n = int(len(data['Xtr']) * frac)
+    X = torch.tensor(data['Xtr'][:n]); Y = torch.tensor(data['ytr'][:n])
+    net = CNNBaseline(data['nc']).to(DEV); net(torch.zeros(2, 1, X.shape[1]).to(DEV))
+    opt = torch.optim.Adam(net.parameters(), 1e-3)
+    sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs)); lf = nn.CrossEntropyLoss()
+    for ep in range(epochs):
+        net.train(); pp = torch.randperm(len(X))
+        for i in range(0, len(X) - batch + 1, batch):
+            idx = pp[i:i + batch]; opt.zero_grad()
+            lf(net(X[idx].unsqueeze(1).to(DEV)), Y[idx].to(DEV)).backward(); opt.step()
+        sch.step()
+    return net
+
+
+def run_fewshot(root, target, fracs=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0), seeds=(0, 1, 2),
+                epochs=25, ssl_pretrain_ep=15, on_update=None):
+    """Label-efficiency: at each labelled fraction, compare plain CNN vs SILA-Net.
+
+    SILA pretrains (SSL, unlabelled) on the FULL profiling set, then fine-tunes on `frac`
+    labels; CNN trains supervised on `frac` labels only. The hypothesis (credible win):
+    SILA reaches rank-1 with fewer labels. Honest: report GE/TTD for both; multi-seed.
+    """
+    data = load_impl(root, target); rows = []
+    for frac in fracs:
+        for s in seeds:
+            # CNN baseline on frac labels
+            cnn = train_cnn(data, seed=s, epochs=epochs, frac=frac)
+            g = guessing_entropy(cnn, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
+            rows.append(dict(model='cnn', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
+                             ttd_stable=ttd_stable(g), target=target))
+            # SILA: SSL pretrain on all unlabelled, supervise on frac
+            dsub = dict(data); dsub['Xtr'] = data['Xtr'][:int(len(data['Xtr']) * frac)]
+            dsub['ytr'] = data['ytr'][:int(len(data['ytr']) * frac)]
+            net, va = train_sila(dsub, seed=s, epochs=epochs, ssl_pretrain_ep=ssl_pretrain_ep, verbose=False)
+            g = guessing_entropy(net, data['Xat'], data['bat'], data['ta'], data['hwf'], data['nc'])
+            rows.append(dict(model='sila', frac=frac, seed=s, ge_final=round(float(g[-1]), 2),
+                             ttd_stable=ttd_stable(g), val_acc=round(va, 3), target=target))
+            log('  fewshot %s frac=%.2f seed%d | cnn TTD=%s sila TTD=%s'
+                % (target, frac, s, rows[-2]['ttd_stable'], rows[-1]['ttd_stable']))
+            if on_update: on_update(rows)
+    return rows
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--data_root', default=r'G:\final-paper\data')
