@@ -14,19 +14,33 @@ import os, sys, json, time, subprocess
 EXP = "smoke"          # <-- overwritten by push_sila.py at push time
 REPO = "https://github.com/vidhunks/finalsem-paper"
 OUT = "/kaggle/working"
-REF = "/kaggle/input/mlkem-ref-profiled"
-PQM = "/kaggle/input/mlkem-em-pqm4"
+CLONE = "/tmp/silarepo"   # clone OUTSIDE /kaggle/working so output stays clean
 
 def sh(*c): print("+", *c, flush=True); subprocess.run(list(c), check=True)
 
+def find_root(key):
+    """Auto-discover a mounted dataset dir containing prof_traces.npy whose path mentions key.
+    Robust to however Kaggle names/nests the mount (the hardcoded slug path was wrong)."""
+    for root, _dirs, files in os.walk("/kaggle/input"):
+        if "prof_traces.npy" in files and key in root.lower():
+            return root
+    # fallback: any dir with prof_traces.npy
+    for root, _dirs, files in os.walk("/kaggle/input"):
+        if "prof_traces.npy" in files:
+            print("WARN: key %r not matched; using %s" % (key, root), flush=True); return root
+    raise FileNotFoundError("no dataset dir with prof_traces.npy for key=%r" % key)
+
 def main():
     t0 = time.time()
-    if not os.path.isdir("finalsem-paper"):
-        sh("git", "clone", "--depth", "1", REPO)
-    sys.path.insert(0, os.path.join("finalsem-paper", "code"))
+    if not os.path.isdir(CLONE):
+        sh("git", "clone", "--depth", "1", REPO, CLONE)
+    sys.path.insert(0, os.path.join(CLONE, "code"))
     import torch
     import sila_train as S
     print("EXP=%s torch=%s cuda=%s" % (EXP, torch.__version__, torch.cuda.is_available()), flush=True)
+    print("input tree:", os.listdir("/kaggle/input"), flush=True)
+    REF = find_root("ref"); PQM = find_root("pqm4")
+    print("REF=%s PQM=%s" % (REF, PQM), flush=True)
 
     def dump(obj):
         with open(os.path.join(OUT, "%s_result.json" % EXP), "w") as f:
