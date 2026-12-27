@@ -158,6 +158,42 @@ are fixed on a \emph{validation} split; \emph{nothing} is selected on attack-set
 We compare \textsc{SILA-Net} to the CNN under an identical windowed input and training budget, and
 ablate its attention pooling against the global-average pooling (GAP) typical of SCA CNNs.
 
+\textbf{Formal definition.} A trace $X\!\in\!\mathbb{R}^{T}$ has leakage label $y$ and known public
+operand $b$, from implementation domain $d\!\in\!\mathcal{D}$. The multi-scale encoder yields a
+feature map $H\!=\!E_{\mathrm{ms}}(X)\!\in\!\mathbb{R}^{C\times T'}$ pooled to an embedding
+$h\!\in\!\mathbb{R}^{C}$. Attention pooling learns a per-step score $s_t\!=\!\phi(H_{:,t})$ and sets
+\begin{equation}
+a_t=\frac{\exp s_t}{\sum_{j=1}^{T'}\exp s_j},\qquad h=\sum_{t=1}^{T'} a_t\,H_{:,t},
+\end{equation}
+of which GAP is the special case $a_t\!=\!1/T'$. Projection heads give a shared and a
+(implementation/share-)private representation $z^s\!=\!E_s(h)$, $z^p\!=\!E_p(h)$, concatenated as
+$z\!=\![z^s\Vert z^p]$ and classified by $g(z)$. Training minimises
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{CE}}+\lambda_{\mathrm{sc}}\mathcal{L}_{\mathrm{SC}}
++\lambda_{\mathrm{rec}}\mathcal{L}_{\mathrm{rec}}+\lambda_{\mathrm{dis}}\mathcal{L}_{\mathrm{dis}}
++\lambda_{\mathrm{unc}}\mathcal{L}_{\mathrm{unc}},
+\end{equation}
+with every $\lambda_\bullet$ fixed on validation. The semantic supervised-contrastive term aligns
+\emph{only} compatible pairs,
+\begin{equation}
+\mathcal{L}_{\mathrm{SC}}=-\sum_i\frac{1}{|P(i)|}\sum_{p\in P(i)}
+\log\frac{\exp(\mathrm{sim}(z^s_i,z^s_p)/\tau)}{\sum_{k\in A(i)}\exp(\mathrm{sim}(z^s_i,z^s_k)/\tau)},
+\end{equation}
+where $P(i)=\{p:y_p\!=\!y_i\wedge\mathrm{compat}(d_i,d_p)\}$ are same-label, leakage-compatible
+positives, so reduced- and raw-product traces are never pulled together (operationalising C1).
+Masked reconstruction over masked positions $\Omega$ gives
+$\mathcal{L}_{\mathrm{rec}}=|\Omega|^{-1}\sum_{t\in\Omega}(X_t-\hat X_t)^2$; disentanglement
+penalises the standardised shared/private cross-correlation
+$\mathcal{L}_{\mathrm{dis}}=\lVert\widehat{\mathrm{Cov}}(z^s,z^p)\rVert_F^2$; and
+$\mathcal{L}_{\mathrm{unc}}$ is an entropy regulariser on temperature-scaled logits. For
+\textsc{LLM-SILA-Net} (A13) an offline code model maps implementation metadata to a fixed embedding
+$e_d\!=\!\mathrm{LLM}(S_d,A_d,C_d)$ projected to FiLM parameters that modulate the embedding,
+\begin{equation}
+(\gamma_d,\beta_d)=W e_d+b,\qquad \tilde h=(1+\gamma_d)\odot h+\beta_d .
+\end{equation}
+As $e_d$ is constant per implementation, for fixed $d$ it adds no secret-dependent information
+(Prop.~2), consistent with the A13 null result.
+
 \textbf{Labels.} Reference: $\mathrm{HW}(\mathrm{fqmul}(a,b))$, the Hamming weight of the
 Montgomery-reduced product $\mathrm{fqmul}(a,b)=a\,b\,2^{-16}\bmod q$ (a $12$-bit residue in
 $[0,q)$), giving $13$ classes ($0$--$12$). \texttt{pqm4}: the Hamming weight of the high
@@ -166,14 +202,18 @@ $\mathrm{HW}\big(((a\cdot b)\;\&\;\texttt{0xFFFFFFFF})\gg 16\;\&\;\texttt{0xFFFF
 where $a,b$ are the $16$-bit operands as stored (treated as unsigned) and the product is the
 full-width machine multiply before reduction, giving $17$ classes ($0$--$16$); we also
 evaluate a $256$-class value (identity) model. Masked: per-share Hamming weight of the
-corresponding raw-product byte. This raw-product label matches our label generator exactly;
-mechanistically it is consistent with the public \texttt{pqm4} pointwise
-multiplication~\cite{pqm4}, whose Cortex-M4 signed multiply--accumulate path (e.g.\
-\texttt{smlad}/\texttt{smulbb}) forms the full $32$-bit product in a register before
-Montgomery reduction. We did \emph{not} disassemble the specific capture's binary; the choice
-is instead confirmed \emph{empirically}, as the raw product correlates with \texttt{pqm4}
-traces ($\mathrm{CPA}\!=\!0.32$) while the Montgomery-reduced value is at near-chance
-($0.04$).
+corresponding raw-product byte. This raw-product label matches our label generator exactly. Mechanistically, we verified it
+against the \emph{published} \texttt{pqm4} Cortex-M4 assembly (\texttt{m4fspeed fastbasemul.S}):
+the signed dual $16\!\times\!16$ multiply--accumulate (\texttt{smuad}/\texttt{smlad}) stores the
+\emph{full unreduced} $32$-bit product to an \texttt{int32} array, with reduction (Plantard in this
+build) and narrowing (\texttt{pkhtb}) deferred to a later routine, so the reduced value is not
+present at the leaking store. We did \emph{not} disassemble the specific capture's binary (which we
+did not obtain); this published-source analysis---the same ground truth used by A13---is distinct
+from that binary. The choice is further confirmed \emph{empirically}: the raw product correlates
+with \texttt{pqm4} traces ($\mathrm{CPA}\!=\!0.32$) while the reduced value is near-chance ($0.04$).
+The hi-$16$ label is therefore a validated \emph{proxy}, not a bit-exact model---single product vs.\
+dual-MAC, unsigned vs.\ signed operands, and Montgomery vs.\ Plantard reduction are build-dependent
+refinements that do not change the reduced-vs-raw distinction.
 
 \textbf{Classical baselines.} CPA uses normalised correlation between each candidate's
 predicted HW and each trace sample. Gaussian templates are fit per HW class on the
@@ -188,6 +228,36 @@ first-crossing definition can be triggered by a transient dip. We also report GE
 full attack set (GE$_{\text{final}}$) and, for marginal results, the variability of TTD and
 GE$_{\text{final}}$ across $10$ independent training seeds (with $95\%$ bootstrap confidence
 intervals), since a single-seed figure can be optimistic.
+
+\section{Information-theoretic analysis}
+We frame the empirical limits with four propositions. They hold under their stated assumptions and
+explain \emph{why} added model machinery does not break the bounds; they are \emph{not} a proof of
+the numerical \texttt{pqm4} guessing-entropy plateau, and any mutual-information term below is used
+as a bound, not a quantity we estimate from the finite trace set.
+
+\textbf{Proposition 1 (no encoder adds secret information).} For a deterministic encoder
+$Z=f_\theta(X)$, the secret and representation form a Markov chain $K\!\to\!X\!\to\!Z$, so by the
+data-processing inequality $I(K;Z)\le I(K;X)$. Hence no feature extractor, \textsc{SILA-Net}
+included, creates secret information absent from the trace: architectural capacity cannot overcome a
+physical information deficit. This is the formal counterpart of A4/A11.
+
+\textbf{Proposition 2 (public metadata adds no secret information).} Let $M_d$ be the
+source/assembly-derived semantic metadata of a known implementation $d$. Since $M_d$ is public and
+fixed given $d$, $I(K;M_d\mid X,d)=0$, and by the chain rule $I(K;X,M_d\mid d)=I(K;X\mid d)$.
+LLM-derived semantics can thus improve inductive bias, leakage-model selection, or finite-sample
+efficiency, but cannot increase the secret information in a trace---a rigorous explanation for the
+A13 null result when only a few known implementations are available.
+
+\textbf{Proposition 3 (Bayes floor on predictor error).} For leakage class $Y$ and trace $X$, any
+classifier $f$ obeys $P(f(X)\neq Y)\ge R^\star=1-\mathbb{E}_X[\max_y P(Y\!=\!y\mid X)]$. The
+\texttt{pqm4} predictor is bounded below by its Bayes risk, which motivates the predictor-accuracy/SNR
+account of the plateau (A6); $R^\star$ alone does not fix a numerical guessing entropy, which depends
+on the full posterior and candidate-key likelihood ratios.
+
+\textbf{Proposition 4 (attention pooling generalises averaging).} Attention pooling
+$z=\sum_t a_t h_t$ with $a_t\ge0$, $\sum_t a_t=1$ contains GAP ($a_t\!=\!1/T'$) as a special case and
+is therefore at least as expressive. This explains---but does not by itself guarantee---the measured
+A12 advantage, for which the occlusion evidence (A8) supplies the causal complement.
 
 \section{Experiments and Results}
 
@@ -384,7 +454,10 @@ $220\!-\!316$, no TTD), despite a $12\times$ span in parameter count. The platea
 architecture-invariant: four qualitatively different inductive biases fail identically, which
 is what A4/A6 predict if the limit lives in the leakage/label SNR rather than in model capacity.
 We report this as confirmation of the bound, not as a negative result to be engineered away---no
-amount of architectural search broke the ceiling, and we did not tune to manufacture a break.
+amount of architectural search broke the ceiling, and we did not tune to manufacture a break. We
+flag, however, that Table~\ref{tab:a11} is a single-seed ($0$) breadth sweep and should be read as
+preliminary relative to the multi-seed curves (A12): it is a check across inductive biases, not a
+tight statistical comparison, and a multi-seed repetition is the natural next step.
 \begin{table}[t]\centering
 \caption{A11: architecture-family sweep. Common windowed footing ($W\!=\!700$, $25$ epochs,
 seed~$0$). Stable TTD $=$ traces after which GE stays $\le\!0.5$; ``---'' $=$ never reached.}
