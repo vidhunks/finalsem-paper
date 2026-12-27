@@ -536,6 +536,34 @@ $100\%$ & $12\,[12\text{--}12]$    & $24\,[14\text{--}33]$    & $11.6\,[10\text{
 \end{tabular}
 \end{table}
 
+\textbf{The auxiliary losses are TTD-neutral on the recoverable target.} A complementary component
+ablation (Table~\ref{tab:comp}) adds \textsc{SILA-Net}'s auxiliary objectives cumulatively on the
+reference target, full data, three seeds. Every configuration lands at stable TTD $10$--$12$: the
+semantic-SupCon, disentanglement, SSL and uncertainty terms do not move attack TTD on the recoverable
+target. This reinforces the pooling finding rather than competing with it---the attack-performance gain
+is the backbone and attention pooling, not the auxiliary losses, which earn their place elsewhere
+(semantic SupCon for cross-domain compatibility and the few-shot regime, A12/E3; uncertainty for the
+A9 diagnostic and its trace-selection signal; disentanglement for the representation analysis, A14).
+Crucially, we fixed the loss weights on \emph{validation accuracy}, never on attack GE, so this
+neutrality is an honest finding, not a tuning artifact.
+\begin{table}[t]\centering
+\caption{Component ablation: auxiliary objectives added cumulatively to \textsc{SILA}-attn on the
+reference target (full data, $3$ seeds). Stable TTD (mean\,[range]) and validation accuracy. All
+configurations tie at TTD $10$--$12$; the auxiliary losses are TTD-neutral here.}
+\label{tab:comp}
+\begin{tabular}{lcc}
+\toprule
+Configuration & Stable TTD & Val.\ acc. \\
+\midrule
+CE only        & $11\,[11\text{--}11]$ & $0.639$ \\
+$+$ semantic   & $11\,[11\text{--}11]$ & $0.640$ \\
+$+$ disentangle& $11\,[11\text{--}11]$ & $0.643$ \\
+$+$ SSL        & $11\,[10\text{--}12]$ & $0.629$ \\
+$+$ uncertainty& $10.7\,[10\text{--}11]$ & $0.646$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{A13: An LLM-guided semantic-conditioning extension (\textsc{LLM-SILA-Net}), and
 why it does not help here}
 A natural next step---and one a computational-intelligence reviewer may expect---is to let a

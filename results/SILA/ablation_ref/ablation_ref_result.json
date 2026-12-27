@@ -1,0 +1,142 @@
+{
+  "exp": "ablation_ref",
+  "cuda": true,
+  "rows": [
+    {
+      "model": "sila",
+      "config": "ce_only",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.635,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+semantic",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.633,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+disentangle",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.64,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+ssl",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "val_acc": 0.626,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+uncertainty",
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 10,
+      "val_acc": 0.645,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "ce_only",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.643,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+semantic",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.645,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+disentangle",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.647,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+ssl",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 10,
+      "val_acc": 0.633,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+uncertainty",
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.647,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "ce_only",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.64,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+semantic",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.643,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+disentangle",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.643,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+ssl",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.629,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "config": "+uncertainty",
+      "seed": 2,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "val_acc": 0.645,
+      "target": "reference"
+    }
+  ],
+  "minutes": 40.3
+}

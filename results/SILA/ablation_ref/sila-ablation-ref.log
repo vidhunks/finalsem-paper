@@ -1,0 +1,29 @@
+[{"stream_name":"stdout","time":1.24013003,"data":"+ git clone --depth 1 https://github.com/vidhunks/finalsem-paper /tmp/silarepo\n"}
+,{"stream_name":"stderr","time":1.286744213,"data":"Cloning into '/tmp/silarepo'...\n"}
+,{"stream_name":"stdout","time":11.795212004,"data":"EXP=ablation_ref sub=None torch=2.11.0+cu130 cuda=True n_gpu=2\n"}
+,{"stream_name":"stdout","time":11.803951154,"data":"  gpu0: Tesla T4\n"}
+,{"stream_name":"stdout","time":11.803970854,"data":"  gpu1: Tesla T4\n"}
+,{"stream_name":"stdout","time":12.019047772,"data":"REF=/kaggle/input/datasets/vidhunks/mlkem-ref-profiled PQM=/kaggle/input/datasets/vidhunks/mlkem-em-pqm4\n"}
+,{"stream_name":"stdout","time":132.416069477,"data":"[07:13:24][SILA]   ablation ce_only seed0 | val_acc=0.635 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":242.374735666,"data":"[07:15:14][SILA]   ablation +semantic seed0 | val_acc=0.633 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":354.09448289,"data":"[07:17:06][SILA]   ablation +disentangle seed0 | val_acc=0.640 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":619.961265619,"data":"[07:21:32][SILA]   ablation +ssl seed0 | val_acc=0.626 GE=0.00 TTD=12\n"}
+,{"stream_name":"stdout","time":827.8720233,"data":"[07:25:00][SILA]   ablation +uncertainty seed0 | val_acc=0.645 GE=0.00 TTD=10\n"}
+,{"stream_name":"stdout","time":932.854247546,"data":"[07:26:45][SILA]   ablation ce_only seed1 | val_acc=0.643 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":1042.148947388,"data":"[07:28:34][SILA]   ablation +semantic seed1 | val_acc=0.645 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":1153.778232161,"data":"[07:30:26][SILA]   ablation +disentangle seed1 | val_acc=0.647 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":1419.981485006,"data":"[07:34:52][SILA]   ablation +ssl seed1 | val_acc=0.633 GE=0.00 TTD=10\n"}
+,{"stream_name":"stdout","time":1627.991119217,"data":"[07:38:20][SILA]   ablation +uncertainty seed1 | val_acc=0.647 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":1732.965414991,"data":"[07:40:05][SILA]   ablation ce_only seed2 | val_acc=0.640 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":1842.237589146,"data":"[07:41:54][SILA]   ablation +semantic seed2 | val_acc=0.643 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":1953.850774521,"data":"[07:43:46][SILA]   ablation +disentangle seed2 | val_acc=0.643 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":2219.918713467,"data":"[07:48:12][SILA]   ablation +ssl seed2 | val_acc=0.629 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":2427.712998466,"data":"[07:51:40][SILA]   ablation +uncertainty seed2 | val_acc=0.645 GE=0.00 TTD=11\n"}
+,{"stream_name":"stdout","time":2427.715037014,"data":"DONE ablation_ref 40.3 min\n"}
+,{"stream_name":"stderr","time":2436.086806962,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2436.086861144,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2436.429448094,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2436.42947481,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2437.360478733,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2438.508653604,"data":"[NbConvertApp] Writing 307310 bytes to __results__.html\n"}
+]
