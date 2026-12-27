@@ -1,13 +1,19 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[preprint,12pt]{elsarticle}
 \usepackage{amsmath,amssymb,graphicx,booktabs,url,hyperref}
-
-\title{Deep-Learning Side-Channel Analysis of ML-KEM (Kyber-768):\\
-An Implementation-Aware Architecture and the Information Limits of
-Portability and Masking}
-\author{\IEEEauthorblockN{vidhun}\IEEEauthorblockA{(affiliation)}}
+\journal{Neurocomputing}
 
 \begin{document}
-\maketitle
+\begin{frontmatter}
+
+\title{Deep-Learning Side-Channel Analysis of ML-KEM (Kyber-768):
+An Implementation-Aware Architecture and the Information Limits of
+Portability and Masking}
+
+\author[inst1]{vidhun\corref{cor1}}
+\ead{PLACEHOLDER@EMAIL}
+\affiliation[inst1]{organization={PLACEHOLDER --- Department / Institution},
+  city={PLACEHOLDER}, country={PLACEHOLDER}}
+\cortext[cor1]{Corresponding author.}
 
 \begin{abstract}
 We study profiled deep-learning side-channel analysis (DL-SCA) of the ML-KEM-768
@@ -46,6 +52,14 @@ instability (a tight $10$--$12$ traces across five seeds vs.\ $14$--$33$ for ave
 because average pooling discards the \emph{location} of the leak. We argue these results have direct
 implications for how post-quantum implementations are evaluated.
 \end{abstract}
+
+\begin{keyword}
+side-channel analysis \sep deep learning \sep ML-KEM \sep Kyber \sep
+post-quantum cryptography \sep leakage modelling \sep representation learning \sep
+attention pooling \sep masking
+\end{keyword}
+
+\end{frontmatter}
 
 \section{Introduction}
 ML-KEM~\cite{fips203} (standardised from CRYSTALS-Kyber) is now the primary
@@ -743,6 +757,15 @@ implementation semantics brought no measurable gain over a trivial implementatio
 this few-implementation setting, which we report as an honest negative result consistent with the
 same informational and structural limits.
 
+\section*{CRediT authorship contribution statement}
+\textbf{vidhun:} Conceptualization, Methodology, Software, Validation, Formal analysis,
+Investigation, Data curation, Writing --- original draft, Writing --- review \& editing,
+Visualization.
+
+\section*{Declaration of competing interest}
+The author declares that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
 \section*{Declaration of Generative AI in the Writing Process}
 During the preparation of this work the author used a generative-AI assistant (a large language
 model) for drafting and editing prose, for scaffolding and debugging analysis and training code,
@@ -752,10 +775,11 @@ were fixed in advance of seeing attack-set outcomes, and no result was tuned on 
 entropy. The author reviewed and edited all content and takes full responsibility for the
 publication.
 
-\section*{Code and Data Availability}
-All training, attack, and analysis code, together with the per-experiment result files, is
-released at the project repository. The EM, power, and masked datasets are the public sources
-cited below.
+\section*{Data availability}
+All training, attack, and analysis code, together with the per-experiment result files and the
+random seeds used, is publicly released at \url{https://github.com/vidhunks/finalsem-paper}. The
+EM, power, and masked datasets analysed in this work are previously published, publicly available
+sources, cited in the references. No new primary measurements were collected for this study.
 
 \begin{thebibliography}{9}
 \bibitem{fips203} National Institute of Standards and Technology,
