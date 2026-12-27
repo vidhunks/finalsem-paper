@@ -1,0 +1,14 @@
+{
+  "uncertainty_ge": [
+    {
+      "seed": 0,
+      "val_acc": 0.398,
+      "ge_low_entropy": 0.0,
+      "ttd_low": 13,
+      "ge_high_entropy": 0.0,
+      "ttd_high": 1243,
+      "mean_entropy": 1.438
+    }
+  ],
+  "note": "CPU single-seed preliminary; full multi-seed on GPU"
+}

@@ -197,6 +197,14 @@ class CondSILA(nn.Module):
         z_s = s.E_s(emb); z_p = s.E_p(emb)
         return torch.cat([z_s, z_p], 1)
 
+    def parts(s, x, e_d):
+        """Return the shared and private representations separately (for probing)."""
+        _, emb = s.enc(x)
+        if s.condition:
+            gb = s.film(e_d); gamma, beta = gb[:, :s.d_model], gb[:, s.d_model:]
+            emb = (1.0 + gamma) * emb + beta
+        return s.E_s(emb), s.E_p(emb)
+
     def forward(s, x, e_d, dom):
         z = s.embed(x, e_d)
         return s.heads[dom](z)

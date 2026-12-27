@@ -1,0 +1,23 @@
+{
+  "rows": [
+    {
+      "seed": 0,
+      "dis": false,
+      "cov_frob": 52.139,
+      "domid_shared": 0.9992,
+      "domid_private": 0.9992,
+      "hwref_shared": 0.2217,
+      "hwref_private": 0.2233
+    },
+    {
+      "seed": 0,
+      "dis": true,
+      "cov_frob": 10.9,
+      "domid_shared": 0.8283,
+      "domid_private": 0.8171,
+      "hwref_shared": 0.3808,
+      "hwref_private": 0.3267
+    }
+  ],
+  "minutes": 6.4
+}

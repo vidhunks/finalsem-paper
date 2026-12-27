@@ -74,6 +74,12 @@ def run_single(exp, S, B, REF, PQM):
                               fracs=(0.05, 0.1, 0.25, 1.0), seeds=SEEDS or (0, 1, 2),
                               epochs=25, on_update=upd)
         out["rows"] = res["rows"]; out["extraction_validation"] = res["extraction_validation"]
+    elif exp == "disentangle":
+        import sila_probes as P
+        out["rows"] = P.run_disentangle_probe(REF, PQM, seeds=SEEDS or (0, 1, 2), epochs=25, on_update=upd)
+    elif exp == "uncertainty_ge":
+        import sila_probes as P
+        out["rows"] = P.run_uncertainty_ge(REF, seeds=SEEDS or (0, 1, 2), epochs=25, on_update=upd)
     elif exp == "a11_multiseed_ref":
         out["rows"] = S.run_indomain(REF, "reference", seeds=(0, 1, 2, 3, 4), epochs=25)
     elif exp == "a11_multiseed_pqm4":
