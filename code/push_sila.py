@@ -64,7 +64,9 @@ def main():
         src = src.replace('_sd = os.environ.get("SILA_SEEDS")',
                           '_sd = os.environ.get("SILA_SEEDS") or "%s"' % SEEDS, 1)
     open(os.path.join(work, "sila_kernel.py"), "w").write(src)
-    meta = {"id": "%s/%s" % (USER, SLUG), "title": "SILA %s" % EXP,
+    # Title must slugify to SLUG, else Kaggle resolves it to a different (possibly existing)
+    # kernel and SaveKernel 409s. Derive the title straight from the slug base.
+    meta = {"id": "%s/%s" % (USER, SLUG), "title": "SILA %s" % _slugbase.replace("-", " "),
             "code_file": "sila_kernel.py", "language": "python", "kernel_type": "script",
             "is_private": True, "enable_gpu": True, "enable_internet": True,
             "dataset_sources": DATASETS, "kernel_sources": []}
