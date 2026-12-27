@@ -436,7 +436,13 @@ low-confidence predictions are honestly uncertain; predictive entropy and Brier,
 the discriminating signals. High predictive entropy thus flags a priori that \texttt{pqm4}
 recovery is unlikely in-budget, consistent with A4/A6. We do \emph{not} claim recalibration
 improves key recovery---the information bound (A4) is unchanged; uncertainty is a diagnostic,
-not a lever.
+not a lever. That diagnostic is \emph{operational}, not merely descriptive: splitting the
+reference attack traces by the model's predictive entropy and attacking each half separately, the
+low-entropy (confident) half reaches rank~$1$ in $9$--$12$ traces while the high-entropy half needs
+$177$--$523$ (means over $3$ seeds; a controlled study at reduced training budget). Predictive
+uncertainty thus predicts, per trace, which measurements carry usable leakage---a selection signal
+on the recoverable target. On the information-bounded \texttt{pqm4} target, however, no trace
+selection crosses the A4 ceiling.
 
 \subsection{A11: Architecture-family invariance of the plateau}
 A4 rules out an identifiability ceiling and A6 attributes the \texttt{pqm4} plateau to
@@ -559,6 +565,24 @@ that our cross-implementation result (E3, C1) shows is itself bounded by the cha
 intermediate. We therefore report \textsc{LLM-SILA-Net} as an \emph{explored extension with a
 negative result}: it reinforces, rather than overturns, the paper's thesis that the hard limits here
 are informational and structural, not deficiencies an added-machinery architecture removes.
+
+\subsection{A14: Representation analysis---does the shared/private split separate information?}
+\textsc{SILA-Net}'s shared/private decomposition (Methodology) is only meaningful if the two branches
+encode \emph{different} information. We test this directly: we train the joint reference$+$\texttt{pqm4}
+model with the disentanglement penalty off and on, then linear-probe each branch (on held-out traces)
+for implementation identity and for the Hamming-weight label. The penalty does what it is designed to
+do---it roughly halves the standardised shared/private cross-correlation, $\lVert\widehat{\mathrm{Cov}}
+(z_s,z_p)\rVert_F$ falling from $\approx\!45$ to $\approx\!20$ across three seeds. Two honest
+qualifications follow. First, implementation identity remains highly decodable from \emph{both}
+branches ($0.9$--$0.99$ probe accuracy with or without the penalty): decorrelation does not render the
+shared branch domain-invariant, which would require a domain-adversarial objective we deliberately
+avoid, since forcing invariance risks destroying the implementation-specific leakage that C1 shows is
+essential. Second, the Hamming-weight label is \emph{not} consistently concentrated in one branch---which
+branch probes higher is seed-dependent. We therefore do not claim a cleanly interpretable
+shared$=$common / private$=$specific decomposition; the penalty reduces redundancy, but \textsc{SILA-Net}'s
+measurable benefit comes from attention pooling (A12), not from an interpretable disentanglement. This
+is a controlled study (three seeds, reduced training budget), reported for mechanism insight rather than
+as an attack result.
 
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)

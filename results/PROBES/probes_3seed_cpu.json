@@ -1,0 +1,88 @@
+{
+  "disentangle": [
+    {
+      "seed": 0,
+      "dis": false,
+      "cov_frob": 51.316,
+      "domid_shared": 0.9842,
+      "domid_private": 0.9825,
+      "hwref_shared": 0.3833,
+      "hwref_private": 0.3675
+    },
+    {
+      "seed": 0,
+      "dis": true,
+      "cov_frob": 21.821,
+      "domid_shared": 0.9692,
+      "domid_private": 0.9517,
+      "hwref_shared": 0.4717,
+      "hwref_private": 0.3417
+    },
+    {
+      "seed": 1,
+      "dis": false,
+      "cov_frob": 41.684,
+      "domid_shared": 0.9846,
+      "domid_private": 0.9933,
+      "hwref_shared": 0.3875,
+      "hwref_private": 0.3567
+    },
+    {
+      "seed": 1,
+      "dis": true,
+      "cov_frob": 23.529,
+      "domid_shared": 0.9375,
+      "domid_private": 0.9683,
+      "hwref_shared": 0.3217,
+      "hwref_private": 0.4325
+    },
+    {
+      "seed": 2,
+      "dis": false,
+      "cov_frob": 41.898,
+      "domid_shared": 0.9,
+      "domid_private": 0.9358,
+      "hwref_shared": 0.3892,
+      "hwref_private": 0.4008
+    },
+    {
+      "seed": 2,
+      "dis": true,
+      "cov_frob": 14.884,
+      "domid_shared": 0.9312,
+      "domid_private": 0.89,
+      "hwref_shared": 0.3358,
+      "hwref_private": 0.355
+    }
+  ],
+  "uncertainty_ge": [
+    {
+      "seed": 0,
+      "val_acc": 0.494,
+      "ge_low_entropy": 0.0,
+      "ttd_low": 11,
+      "ge_high_entropy": 0.0,
+      "ttd_high": 296,
+      "mean_entropy": 1.298
+    },
+    {
+      "seed": 1,
+      "val_acc": 0.514,
+      "ge_low_entropy": 0.0,
+      "ttd_low": 12,
+      "ge_high_entropy": 0.0,
+      "ttd_high": 523,
+      "mean_entropy": 1.286
+    },
+    {
+      "seed": 2,
+      "val_acc": 0.504,
+      "ge_low_entropy": 0.0,
+      "ttd_low": 9,
+      "ge_high_entropy": 0.0,
+      "ttd_high": 177,
+      "mean_entropy": 1.227
+    }
+  ],
+  "minutes": 46.0
+}

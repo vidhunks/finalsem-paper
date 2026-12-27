@@ -1,39 +1,47 @@
 # Validation probes for the theory section (review RQ3/RQ4) — findings
 
-**Date:** 2026-12-27. Status: CPU single-seed preliminaries done (directional); full multi-seed
-GPU runs wired (`disentangle`, `uncertainty_ge`) and pending the GPU queue.
+**Date:** 2026-12-27. Status: 3-seed CPU runs done and folded into the paper (A9, A14);
+GPU multi-seed (`disentangle`, `uncertainty_ge` kernel exps) wired, optional tightening.
 
-## 1. Shared/private disentanglement probe (`results/PROBES/disentangle_prelim_cpu.json`)
-Same joint reference+pqm4 model trained with the disentanglement loss OFF then ON; probe what each
-branch encodes.
+Headline numbers below are the **3-seed** CPU runs (`results/PROBES/probes_3seed_cpu.json`,
+subset 5000, 12 epochs). The single-seed preliminaries (`disentangle_prelim_cpu.json`,
+`uncertainty_ge_prelim_cpu.json`) are kept for provenance. Paper (A9, A14) uses the 3-seed values.
 
-| L_dis | \|\|Cov(z_s,z_p)\|\|_F | domain-ID (shared/private) | HW-ref (shared/private) |
-|-------|------------------------|----------------------------|-------------------------|
-| off   | 52.1                   | 0.999 / 0.999              | 0.222 / 0.223           |
-| on    | 10.9                   | 0.828 / 0.817             | 0.381 / 0.327           |
+## 1. Shared/private disentanglement probe (`probes_3seed_cpu.json`, 3 seeds)
+Same joint reference+pqm4 model trained with the disentanglement loss OFF then ON; probe each branch
+(held-out traces) for implementation identity and the HW label.
 
-**Honest reading:** the disentanglement penalty does what it claims — it cuts shared/private
-redundancy ~5× (52→11) and concentrates the leakage-label signal in the *shared* branch
-(HW 0.38 vs 0.33 private). It does **not** make the shared representation domain-invariant
-(implementation identity still ~0.83 decodable), because SILA uses decorrelation, not a
-domain-adversarial objective — a deliberate choice (C1: forcing domain-invariance could destroy
-implementation-specific leakage). Supports the shared-private design with honest scope.
+| L_dis | \|\|Cov(z_s,z_p)\|\|_F (per seed) | domain-ID shared/private | HW-ref shared/private |
+|-------|-----------------------------------|--------------------------|-----------------------|
+| off   | 51.3 / 41.7 / 41.9  (~45)         | 0.90–0.99 / 0.93–0.99    | ~0.38 / ~0.36–0.40    |
+| on    | 21.8 / 23.5 / 14.9  (~20)         | 0.93–0.97 / 0.89–0.97    | seed-dependent        |
 
-## 2. Uncertainty-conditioned guessing entropy (`results/PROBES/uncertainty_ge_prelim_cpu.json`)
+**Honest reading (3-seed):** the disentanglement penalty roughly **halves** the standardised
+shared/private cross-correlation (||cov||_F ~45→~20, all seeds) — it reduces redundancy as designed.
+But (a) implementation identity stays highly decodable from **both** branches (~0.9–0.99) regardless of
+the penalty — decorrelation does NOT yield domain-invariance (SILA uses decorrelation, not a
+domain-adversarial term; deliberate, per C1); and (b) which branch carries more HW-label info is
+**seed-dependent** (seed0 shared>private, seed1 private>shared, seed2 ~tie), so there is NO clean
+shared=common/private=specific separation. Conclusion: the split reduces redundancy without an
+interpretable decomposition; SILA's measurable gain is from attention pooling (A12). Running 3 seeds
+tempered a single-seed over-claim (that shared concentrates the label) — kept honest.
+
+## 2. Uncertainty-conditioned guessing entropy (`probes_3seed_cpu.json`, 3 seeds)
 Split the reference attack traces by predictive entropy; compute GE on the low- vs high-entropy half.
 
-| subset        | TTD | GE_final |
-|---------------|-----|----------|
-| low-entropy   | 13  | 0.0      |
-| high-entropy  | 1243| 0.0      |
+| subset        | TTD (per seed) | GE_final |
+|---------------|----------------|----------|
+| low-entropy   | 11 / 12 / 9    | 0.0      |
+| high-entropy  | 296 / 523 / 177| 0.0      |
 
-**Honest reading:** predictive uncertainty is strongly predictive of attack feasibility — confident
-(low-entropy) traces recover the key ~100x faster than uncertain ones, at equal trace count. This
-turns A9 from a diagnostic into an operationally useful signal (review RQ4): entropy flags which
-traces carry usable leakage. (Single-seed, 10-epoch CPU preliminary; magnitude is large and clear,
-multi-seed GPU confirmation pending.)
+**Honest reading (3-seed):** predictive uncertainty strongly and consistently predicts attack
+feasibility — confident (low-entropy) traces recover the key in 9–12 traces vs 177–523 for uncertain
+ones, at equal trace count (~20–50×). Turns A9 from a diagnostic into an operationally useful signal
+(review RQ4): entropy flags which traces carry usable leakage. On the information-bounded pqm4 target
+no trace selection crosses the A4 ceiling.
 
 ## Caveats
-Both are CPU single-seed, reduced-epoch preliminaries (subset 4000, 10 epochs) — directions are
-clear and large, but paper numbers should come from the multi-seed GPU runs (`disentangle`,
-`uncertainty_ge` kernel exps). No tuning on attack GE; probes fit on held-out splits.
+3-seed CPU runs at reduced budget (subset 5000, 12 epochs; val_acc ~0.50). Directions are large and
+consistent across seeds; reported as controlled mechanism studies, not headline attack numbers. GPU
+multi-seed (`disentangle`/`uncertainty_ge` kernel exps) would tighten them further. No tuning on
+attack GE; probes fit on held-out splits.
