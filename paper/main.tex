@@ -203,9 +203,17 @@ $e_d$ (A13).}
 \end{figure}
 
 \textbf{Formal definition.} A trace $X\!\in\!\mathbb{R}^{T}$ has leakage label $y$ and known public
-operand $b$, from implementation domain $d\!\in\!\mathcal{D}$. The multi-scale encoder yields a
-feature map $H\!=\!E_{\mathrm{ms}}(X)\!\in\!\mathbb{R}^{C\times T'}$ pooled to an embedding
-$h\!\in\!\mathbb{R}^{C}$. Attention pooling learns a per-step score $s_t\!=\!\phi(H_{:,t})$ and sets
+operand $b$, from implementation domain $d\!\in\!\mathcal{D}$. The multi-scale encoder stacks a
+convolutional stem, an inception-style multi-kernel block and a dilated-convolution block; writing
+its multi-scale stage explicitly,
+\begin{equation}
+H^{(0)}=\mathrm{Concat}\!\big(\mathrm{Conv}_{k_1}(X),\,\mathrm{Conv}_{k_2}(X),\,
+\mathrm{DilConv}_{k_3}(X)\big),
+\end{equation}
+so local and longer-range temporal patterns are captured jointly; deeper residual blocks refine
+$H^{(0)}$ into the feature map $H\!=\!E_{\mathrm{ms}}(X)\!\in\!\mathbb{R}^{C\times T'}$, pooled to an
+embedding $h\!\in\!\mathbb{R}^{C}$. Attention pooling learns a per-step score $s_t\!=\!\phi(H_{:,t})$
+and sets
 \begin{equation}
 a_t=\frac{\exp s_t}{\sum_{j=1}^{T'}\exp s_j},\qquad h=\sum_{t=1}^{T'} a_t\,H_{:,t},
 \end{equation}
@@ -486,7 +494,11 @@ low-entropy (confident) half reaches rank~$1$ in $9$--$12$ traces while the high
 $177$--$523$ (means over $3$ seeds; a controlled study at reduced training budget). Predictive
 uncertainty thus predicts, per trace, which measurements carry usable leakage---a selection signal
 on the recoverable target. On the information-bounded \texttt{pqm4} target, however, no trace
-selection crosses the A4 ceiling.
+selection crosses the A4 ceiling. Epistemic averaging does not change the picture either: the
+three-model deep ensemble reported with A4/A5 reaches the same \texttt{pqm4} plateau (final GE
+$269\!\pm\!92$, no TTD), so ensemble disagreement adds no key-ranking information beyond the single
+calibrated model---the residual uncertainty reflects an information deficit, not reducible model
+variance.
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.74\linewidth]{../results/figures/A9_reliability.png}
