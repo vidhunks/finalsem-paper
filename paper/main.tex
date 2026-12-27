@@ -172,6 +172,18 @@ are fixed on a \emph{validation} split; \emph{nothing} is selected on attack-set
 We compare \textsc{SILA-Net} to the CNN under an identical windowed input and training budget, and
 ablate its attention pooling against the global-average pooling (GAP) typical of SCA CNNs.
 
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../results/figures/sila_architecture.png}
+\caption{\textsc{SILA-Net} architecture. A multi-scale temporal encoder feeds a shared encoder
+$E_s$ and an implementation-private encoder $E_{p,d}$; their concatenation is reduced by attention
+pooling before an uncertainty-aware head. Auxiliary objectives (masked-reconstruction SSL
+$\mathcal{L}_{rec}$, semantic SupCon $\mathcal{L}_{SC}$, disentanglement $\mathcal{L}_{dis}$,
+uncertainty $\mathcal{L}_{unc}$) are applied at the indicated stages. The \textsc{LLM-SILA-Net}
+extension (amber) adds a FiLM gate conditioned on an offline implementation-semantics embedding
+$e_d$ (A13).}
+\label{fig:arch}
+\end{figure}
+
 \textbf{Formal definition.} A trace $X\!\in\!\mathbb{R}^{T}$ has leakage label $y$ and known public
 operand $b$, from implementation domain $d\!\in\!\mathcal{D}$. The multi-scale encoder yields a
 feature map $H\!=\!E_{\mathrm{ms}}(X)\!\in\!\mathbb{R}^{C\times T'}$ pooled to an embedding
@@ -458,6 +470,15 @@ uncertainty thus predicts, per trace, which measurements carry usable leakage---
 on the recoverable target. On the information-bounded \texttt{pqm4} target, however, no trace
 selection crosses the A4 ceiling.
 
+\begin{figure}[t]\centering
+\includegraphics[width=0.74\linewidth]{../results/figures/A9_reliability.png}
+\caption{A9: reliability diagram. The reference predictor is well-calibrated (ECE $0.054$) and its
+curve tracks the diagonal; the \texttt{pqm4} predictor (ECE $0.073$) is diffuse, and its few
+high-confidence predictions collapse toward zero accuracy---confident-but-wrong, the signature of an
+information-starved target.}
+\label{fig:reliability}
+\end{figure}
+
 \subsection{A11: Architecture-family invariance of the plateau}
 A4 rules out an identifiability ceiling and A6 attributes the \texttt{pqm4} plateau to
 predictor SNR, but a residual worry is that the plateau is an artifact of our particular CNN.
@@ -549,6 +570,15 @@ $100\%$ & $12\,[12\text{--}12]$    & $24\,[14\text{--}33]$    & $11.6\,[10\text{
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.86\linewidth]{../results/figures/A12_pooling.png}
+\caption{A12: stable traces-to-disclosure (TTD, log scale) versus the fraction of profiling labels
+on the reference target. Attention pooling (blue) matches the CNN at full data and pulls clearly
+ahead in the few-shot regime, while average pooling (red) is slower and seed-unstable. Values are
+$5$-seed means (SILA-GAP $3$-seed); see Table~\ref{tab:a12}.}
+\label{fig:pooling}
+\end{figure}
 
 \textbf{The auxiliary losses are TTD-neutral on the recoverable target.} A complementary component
 ablation (Table~\ref{tab:comp}) adds \textsc{SILA-Net}'s auxiliary objectives cumulatively on the
