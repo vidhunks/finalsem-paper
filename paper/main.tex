@@ -42,8 +42,8 @@ but does not beat a plain CNN on the reference target and \emph{plateaus identic
 \texttt{pqm4}, reinforcing that the limit is informational rather than architectural. Its one
 transferable methodological lesson is concrete---replacing the global-average pooling common in
 SCA networks with attention pooling halves traces-to-disclosure and removes seed-to-seed
-instability (stable $11$ vs.\ $24$ traces over $3$ seeds), because average pooling discards the
-\emph{location} of the leak. We argue these results have direct
+instability (a tight $10$--$12$ traces across five seeds vs.\ $14$--$33$ for average pooling),
+because average pooling discards the \emph{location} of the leak. We argue these results have direct
 implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
@@ -411,9 +411,10 @@ the simple CNN, either on the easy reference target or on the bounded \texttt{pq
 answer honestly, with success criteria and loss weights fixed on validation in advance.
 
 \textbf{It ties, it does not beat.} On the reference few-shot curve (profiling fraction swept,
-$3$ seeds, identical window and budget), \textsc{SILA-Net} with attention pooling reaches stable
-rank-$1$ recovery in $11$ traces at full data (all $3$ seeds), marginally ahead of the CNN's $12$
-but within overlapping seed ranges; at very low label counts ($5\%$) the CNN is ahead. A
+$5$ seeds, identical window and budget), \textsc{SILA-Net} with attention pooling reaches stable
+rank-$1$ recovery in $11.6$ traces at full data ($5$-seed range $10$--$12$), a statistical tie with
+the CNN's $12$; at $10\%$ labels it is clearly ahead ($16.2\,[14\text{--}19]$ vs.\ a flat $20$), and
+at the smallest fraction ($5\%$) the two overlap within wide seed ranges. A
 full-scale, $3$-seed comparison against standard SCA/time-series backbones on the reference target
 places \textsc{SILA-Net} level with the strongest of them---InceptionTime reaches stable TTD $11$
 ($11$--$12$), a dilated TCN $13$ (all seeds), ResNet-1D $14$ ($13$--$15$), the CNN $12$---so every
@@ -427,10 +428,10 @@ C4/C5: the ceiling is not an artifact of model simplicity.
 
 \textbf{The one real gain is pooling.} The genuine, portable finding is an ablation of
 \textsc{SILA-Net}'s pooling (Table~\ref{tab:a12}): replacing global-average pooling (GAP, standard
-in SCA CNNs) with attention pooling halves full-data traces-to-disclosure ($24\!\rightarrow\!11$)
-and, more importantly, removes seed-to-seed instability---GAP ranges $14$--$33$ traces across
-seeds while attention pooling is $11$ on every seed---and the gap widens in the few-shot regime
-($10\%$ labels: $\sim\!92$ vs.\ $19$ traces). Average pooling discards \emph{where} the leak sits
+in SCA CNNs) with attention pooling halves full-data traces-to-disclosure ($24\!\rightarrow\!11.6$)
+and, more importantly, removes seed-to-seed instability---GAP ranges $14$--$33$ traces across seeds
+(3 seeds) while attention pooling stays a tight $10$--$12$ across five seeds---and the gap widens in
+the few-shot regime ($10\%$ labels: $\sim\!92$ vs.\ $16$ traces). Average pooling discards \emph{where} the leak sits
 in the trace (the very location A1/A7/A8 show recovery depends on); attention pooling preserves it.
 We state this as a concrete architectural recommendation for DL-SCA, not as a new state of the art:
 attention-pooled \textsc{SILA-Net} merely \emph{matches} the plain CNN on recovery. A controlled
@@ -439,18 +440,19 @@ transfer variant of \textsc{SILA-Net} (self-supervised pre-train on reference, f
 information bound, not the feature initialisation, governs \texttt{pqm4}.
 \begin{table}[t]\centering
 \caption{A12: \textsc{SILA-Net} pooling ablation on the reference target. Stable TTD (traces after
-which GE stays $\le\!0.5$); mean over $3$ seeds, seed range in brackets; ``---'' $=$ not reached by
-any seed. Attention pooling matches the CNN and is stable; GAP is slower and seed-unstable.}
+which GE stays $\le\!0.5$); mean with seed range in brackets. CNN and \textsc{SILA}-attn are over
+$5$ seeds; \textsc{SILA}-GAP over $3$ seeds. Attention pooling matches the CNN and is stable; GAP is
+slower and seed-unstable.}
 \label{tab:a12}
 \begin{tabular}{lccc}
 \toprule
 Profiling labels & CNN & \textsc{SILA}-GAP & \textsc{SILA}-attn \\
 \midrule
-$5\%$   & $110$ & $225\,[178\text{--}302]$ & $185\,[25\text{--}401]$ \\
-$10\%$  & $22$  & $92\,[32\text{--}135]$   & $19\,[15\text{--}26]$ \\
-$25\%$  & $14$  & $44\,[18\text{--}88]$    & $14\,[13\text{--}15]$ \\
-$50\%$  & $12.5$& $13\,[12\text{--}14]$    & $11.3\,[11\text{--}12]$ \\
-$100\%$ & $12$  & $24\,[14\text{--}33]$    & $\mathbf{11\,[11\text{--}11]}$ \\
+$5\%$   & $89.8\,[35\text{--}208]$ & $225\,[178\text{--}302]$ & $99.4\,[25\text{--}264]$ \\
+$10\%$  & $20\,[20\text{--}20]$    & $92\,[32\text{--}135]$   & $\mathbf{16.2\,[14\text{--}19]}$ \\
+$25\%$  & $14\,[13\text{--}15]$    & $44\,[18\text{--}88]$    & $13.6\,[13\text{--}14]$ \\
+$50\%$  & $12.4\,[12\text{--}13]$  & $13\,[12\text{--}14]$    & $11.4\,[11\text{--}12]$ \\
+$100\%$ & $12\,[12\text{--}12]$    & $24\,[14\text{--}33]$    & $11.6\,[10\text{--}12]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
