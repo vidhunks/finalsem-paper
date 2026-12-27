@@ -49,7 +49,11 @@ but does not beat a plain CNN on the reference target and \emph{plateaus identic
 transferable methodological lesson is concrete---replacing the global-average pooling common in
 SCA networks with attention pooling halves traces-to-disclosure and removes seed-to-seed
 instability (a tight $10$--$12$ traces across five seeds vs.\ $14$--$33$ for average pooling),
-because average pooling discards the \emph{location} of the leak. We argue these results have direct
+because average pooling discards the \emph{location} of the leak. We frame these limits
+information-theoretically---data-processing and metadata-invariance bounds that no feature extractor
+or public-semantic conditioning can cross---and corroborate them with representation probes and an
+LLM-guided extension (\textsc{LLM-SILA-Net}) that, honestly evaluated, brings no gain over a trivial
+implementation identifier. We argue these results have direct
 implications for how post-quantum implementations are evaluated.
 \end{abstract}
 
@@ -98,6 +102,20 @@ we answer at the level of the leaked intermediate. Concretely:
   one portable gain is a pooling choice---attention over time rather than global averaging---which
   roughly halves traces-to-disclosure and removes seed instability; we report this as a methodology
   finding, not as a new state of the art.
+  \item \textbf{C6 (information limits, formalised).} We give an information-theoretic account of
+  these limits: a data-processing bound ($I(K;Z)\!\le\!I(K;X)$) showing no feature extractor adds
+  secret information, a metadata-invariance result explaining why public implementation semantics
+  cannot raise the ceiling, a Bayes-error floor on predictor accuracy, and a result that attention
+  pooling strictly generalises global-average pooling. The bounds are stated under explicit
+  assumptions and do not claim to prove the numerical plateau.
+  \item \textbf{C7 (LLM-guided conditioning and representation analysis, honest).} We implement
+  \textsc{LLM-SILA-Net}, which conditions the network on offline-extracted implementation semantics
+  via FiLM, and show it yields no measurable gain over a one-hot implementation identifier in this
+  few-implementation setting---a structurally explained negative result reinforcing C6.
+  Representation probes further show the shared/private decomposition reduces branch redundancy
+  without an interpretable split, and a component ablation shows the auxiliary losses are
+  traces-to-disclosure-neutral on the recoverable target, isolating attention pooling (C5) as the
+  sole architectural gain.
 \end{itemize}
 
 \section{Background}
@@ -777,7 +795,9 @@ the leakage-model portability extends across acquisition \emph{modalities}: the 
 operation leaks the same intermediates by EM and by power, so the portable raw-product label
 carries across both. Together these results argue that side-channel evaluation of PQC
 implementations must track the leaking \emph{intermediate}, which is set by the implementation
-and survives changes of device, trace count, and measurement channel. Finally, a purpose-built
+and, in our experiments, persists across changes of trace count and measurement channel
+(EM vs.\ power); cross-device and cross-compiler invariance we leave as stated limitations rather
+than claims. Finally, a purpose-built
 implementation-aware network (\textsc{SILA-Net}) confirmed rather than overturned these limits---it
 matched a plain CNN on the reference target and plateaued identically on \texttt{pqm4}---while
 yielding one portable architectural lesson: attention pooling, by preserving where the leak sits
