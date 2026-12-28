@@ -81,9 +81,11 @@ def run_single(exp, S, B, REF, PQM):
         import sila_probes as P
         out["rows"] = P.run_uncertainty_ge(REF, seeds=SEEDS or (0, 1, 2), epochs=25, on_update=upd)
     elif exp == "a11_multiseed_ref":
-        out["rows"] = S.run_indomain(REF, "reference", seeds=(0, 1, 2, 3, 4), epochs=25)
+        import sila_archfam as AF
+        out["rows"] = AF.run_archfam(REF, "reference", seeds=SEEDS or (0, 1, 2, 3, 4), epochs=25, on_update=upd)
     elif exp == "a11_multiseed_pqm4":
-        out["rows"] = S.run_indomain(PQM, "pqm4", seeds=(0, 1, 2, 3, 4), epochs=25)
+        import sila_archfam as AF
+        out["rows"] = AF.run_archfam(PQM, "pqm4", seeds=SEEDS or (0, 1, 2, 3, 4), epochs=25, on_update=upd)
     else:
         raise SystemExit("unknown EXP %s" % exp)
     out["minutes"] = round((time.time() - t0) / 60, 1)
