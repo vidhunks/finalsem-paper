@@ -638,6 +638,20 @@ $+$ uncertainty& $10.7\,[10\text{--}11]$ & $0.646$ \\
 \end{tabular}
 \end{table}
 
+\textbf{Self-supervised pre-training does not improve label efficiency here---and hurts it at the
+smallest budget.} Because the review asks specifically whether masked-reconstruction self-supervision
+reduces the labelled-trace requirement, we ran it as a controlled on/off comparison (reference target,
+attention pooling, two seeds, profiling fractions $5\%/10\%/25\%$): identical models trained from
+scratch versus after $10$ epochs of masked-reconstruction SSL pre-training. SSL pre-training did not
+help at any fraction and was actively harmful at the smallest one. At $5\%$ labels the from-scratch
+model reached stable rank-1 in $115$--$134$ traces, whereas the SSL-pre-trained model failed to reach
+stable rank-1 within the budget and its validation accuracy collapsed ($\approx\!0.45\!\to\!0.18$); at
+$10\%$ the SSL variant was slower and seed-unstable (stable TTD up to $142$ vs.\ $\approx\!15$); only at
+$25\%$ did the two tie ($\approx\!13$--$14$). We therefore use no SSL pre-training in the reported
+attack models. This is an honest negative that is consistent with both the full-data neutrality above
+and the cross-domain transfer variant (A12), and matches the known failure mode of self-supervision
+when the pretext task is misaligned with the downstream label and labelled data are scarce.
+
 \subsection{A13: An LLM-guided semantic-conditioning extension (\textsc{LLM-SILA-Net}), and
 why it does not help here}
 A natural next step---and one a computational-intelligence reviewer may expect---is to let a

@@ -1,0 +1,212 @@
+{
+  "ssl_off": [
+    {
+      "model": "cnn",
+      "frac": 0.05,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 206,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.05,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 134,
+      "val_acc": 0.49,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 21,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 16,
+      "val_acc": 0.543,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.25,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.25,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "val_acc": 0.614,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.05,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 310,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.05,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 115,
+      "val_acc": 0.415,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.1,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 28,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.1,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 15,
+      "val_acc": 0.545,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.25,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.25,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "val_acc": 0.601,
+      "target": "reference"
+    }
+  ],
+  "ssl_on": [
+    {
+      "model": "cnn",
+      "frac": 0.05,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 206,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.05,
+      "seed": 0,
+      "ge_final": 883.0,
+      "ttd_stable": -1,
+      "val_acc": 0.165,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 21,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.1,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 29,
+      "val_acc": 0.452,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.25,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.25,
+      "seed": 0,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "val_acc": 0.595,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.05,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 310,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.05,
+      "seed": 1,
+      "ge_final": 1.0,
+      "ttd_stable": -1,
+      "val_acc": 0.21,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.1,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 28,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.1,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 142,
+      "val_acc": 0.49,
+      "target": "reference"
+    },
+    {
+      "model": "cnn",
+      "frac": 0.25,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "target": "reference"
+    },
+    {
+      "model": "sila",
+      "frac": 0.25,
+      "seed": 1,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "val_acc": 0.607,
+      "target": "reference"
+    }
+  ],
+  "note": "reference, attn pooling, fracs 0.05/0.1/0.25, seeds 0/1; off=ep0 on=ep10",
+  "minutes": 134.8
+}
