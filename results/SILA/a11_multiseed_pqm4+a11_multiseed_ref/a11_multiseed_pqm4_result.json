@@ -1,0 +1,232 @@
+{
+  "exp": "a11_multiseed_pqm4",
+  "cuda": true,
+  "rows": [
+    {
+      "arch": "cnn",
+      "params": 735505,
+      "ge_final": 285.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 0,
+      "minutes": 0.5
+    },
+    {
+      "arch": "cnn",
+      "params": 735505,
+      "ge_final": 286.25,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 1,
+      "minutes": 0.4
+    },
+    {
+      "arch": "cnn",
+      "params": 735505,
+      "ge_final": 373.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 2,
+      "minutes": 0.4
+    },
+    {
+      "arch": "cnn",
+      "params": 735505,
+      "ge_final": 186.2,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 3,
+      "minutes": 0.4
+    },
+    {
+      "arch": "cnn",
+      "params": 735505,
+      "ge_final": 408.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 4,
+      "minutes": 0.4
+    },
+    {
+      "arch": "resnet1d",
+      "params": 60129,
+      "ge_final": 259.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 0,
+      "minutes": 0.8
+    },
+    {
+      "arch": "resnet1d",
+      "params": 60129,
+      "ge_final": 202.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 1,
+      "minutes": 0.7
+    },
+    {
+      "arch": "resnet1d",
+      "params": 60129,
+      "ge_final": 225.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 2,
+      "minutes": 0.7
+    },
+    {
+      "arch": "resnet1d",
+      "params": 60129,
+      "ge_final": 255.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 3,
+      "minutes": 0.7
+    },
+    {
+      "arch": "resnet1d",
+      "params": 60129,
+      "ge_final": 237.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 4,
+      "minutes": 0.7
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78913,
+      "ge_final": 237.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 0,
+      "minutes": 0.9
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78913,
+      "ge_final": 257.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 1,
+      "minutes": 0.8
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78913,
+      "ge_final": 255.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 2,
+      "minutes": 0.8
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78913,
+      "ge_final": 235.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 3,
+      "minutes": 0.8
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78913,
+      "ge_final": 234.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 4,
+      "minutes": 0.8
+    },
+    {
+      "arch": "tcn",
+      "params": 80057,
+      "ge_final": 223.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 0,
+      "minutes": 3.0
+    },
+    {
+      "arch": "tcn",
+      "params": 80057,
+      "ge_final": 249.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 1,
+      "minutes": 2.9
+    },
+    {
+      "arch": "tcn",
+      "params": 80057,
+      "ge_final": 205.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 2,
+      "minutes": 2.9
+    },
+    {
+      "arch": "tcn",
+      "params": 80057,
+      "ge_final": 201.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 3,
+      "minutes": 2.9
+    },
+    {
+      "arch": "tcn",
+      "params": 80057,
+      "ge_final": 214.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 4,
+      "minutes": 2.9
+    },
+    {
+      "arch": "transformer",
+      "params": 69073,
+      "ge_final": 248.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 0,
+      "minutes": 1.4
+    },
+    {
+      "arch": "transformer",
+      "params": 69073,
+      "ge_final": 249.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 1,
+      "minutes": 1.4
+    },
+    {
+      "arch": "transformer",
+      "params": 69073,
+      "ge_final": 207.6,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 2,
+      "minutes": 1.4
+    },
+    {
+      "arch": "transformer",
+      "params": 69073,
+      "ge_final": 233.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 3,
+      "minutes": 1.4
+    },
+    {
+      "arch": "transformer",
+      "params": 69073,
+      "ge_final": 206.0,
+      "ttd_stable": -1,
+      "target": "pqm4",
+      "seed": 4,
+      "minutes": 1.4
+    }
+  ],
+  "minutes": 31.7
+}

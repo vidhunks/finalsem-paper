@@ -1,0 +1,232 @@
+{
+  "exp": "a11_multiseed_ref",
+  "cuda": true,
+  "rows": [
+    {
+      "arch": "cnn",
+      "params": 734989,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 0,
+      "minutes": 0.8
+    },
+    {
+      "arch": "cnn",
+      "params": 734989,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 1,
+      "minutes": 0.7
+    },
+    {
+      "arch": "cnn",
+      "params": 734989,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 2,
+      "minutes": 0.7
+    },
+    {
+      "arch": "cnn",
+      "params": 734989,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 3,
+      "minutes": 0.7
+    },
+    {
+      "arch": "cnn",
+      "params": 734989,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 4,
+      "minutes": 0.7
+    },
+    {
+      "arch": "resnet1d",
+      "params": 59869,
+      "ge_final": 0.0,
+      "ttd_stable": 15,
+      "target": "reference",
+      "seed": 0,
+      "minutes": 1.4
+    },
+    {
+      "arch": "resnet1d",
+      "params": 59869,
+      "ge_final": 0.0,
+      "ttd_stable": 14,
+      "target": "reference",
+      "seed": 1,
+      "minutes": 1.4
+    },
+    {
+      "arch": "resnet1d",
+      "params": 59869,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "target": "reference",
+      "seed": 2,
+      "minutes": 1.4
+    },
+    {
+      "arch": "resnet1d",
+      "params": 59869,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "target": "reference",
+      "seed": 3,
+      "minutes": 1.4
+    },
+    {
+      "arch": "resnet1d",
+      "params": 59869,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "target": "reference",
+      "seed": 4,
+      "minutes": 1.4
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78717,
+      "ge_final": 0.0,
+      "ttd_stable": 18,
+      "target": "reference",
+      "seed": 0,
+      "minutes": 1.6
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78717,
+      "ge_final": 0.0,
+      "ttd_stable": 18,
+      "target": "reference",
+      "seed": 1,
+      "minutes": 1.5
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78717,
+      "ge_final": 0.0,
+      "ttd_stable": 16,
+      "target": "reference",
+      "seed": 2,
+      "minutes": 1.5
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78717,
+      "ge_final": 0.0,
+      "ttd_stable": 18,
+      "target": "reference",
+      "seed": 3,
+      "minutes": 1.5
+    },
+    {
+      "arch": "inceptiontime",
+      "params": 78717,
+      "ge_final": 0.0,
+      "ttd_stable": 16,
+      "target": "reference",
+      "seed": 4,
+      "minutes": 1.5
+    },
+    {
+      "arch": "tcn",
+      "params": 79861,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 0,
+      "minutes": 5.6
+    },
+    {
+      "arch": "tcn",
+      "params": 79861,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "target": "reference",
+      "seed": 1,
+      "minutes": 5.6
+    },
+    {
+      "arch": "tcn",
+      "params": 79861,
+      "ge_final": 0.0,
+      "ttd_stable": 13,
+      "target": "reference",
+      "seed": 2,
+      "minutes": 5.6
+    },
+    {
+      "arch": "tcn",
+      "params": 79861,
+      "ge_final": 0.0,
+      "ttd_stable": 12,
+      "target": "reference",
+      "seed": 3,
+      "minutes": 5.6
+    },
+    {
+      "arch": "tcn",
+      "params": 79861,
+      "ge_final": 0.0,
+      "ttd_stable": 11,
+      "target": "reference",
+      "seed": 4,
+      "minutes": 5.6
+    },
+    {
+      "arch": "transformer",
+      "params": 68813,
+      "ge_final": 0.0,
+      "ttd_stable": 132,
+      "target": "reference",
+      "seed": 0,
+      "minutes": 2.7
+    },
+    {
+      "arch": "transformer",
+      "params": 68813,
+      "ge_final": 0.0,
+      "ttd_stable": 134,
+      "target": "reference",
+      "seed": 1,
+      "minutes": 2.7
+    },
+    {
+      "arch": "transformer",
+      "params": 68813,
+      "ge_final": 0.0,
+      "ttd_stable": 47,
+      "target": "reference",
+      "seed": 2,
+      "minutes": 2.7
+    },
+    {
+      "arch": "transformer",
+      "params": 68813,
+      "ge_final": 0.0,
+      "ttd_stable": 33,
+      "target": "reference",
+      "seed": 3,
+      "minutes": 2.7
+    },
+    {
+      "arch": "transformer",
+      "params": 68813,
+      "ge_final": 0.0,
+      "ttd_stable": 139,
+      "target": "reference",
+      "seed": 4,
+      "minutes": 2.7
+    }
+  ],
+  "minutes": 59.8
+}
