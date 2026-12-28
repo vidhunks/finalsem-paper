@@ -657,7 +657,13 @@ verified disassembly in the Methodology and our Phase-1 source analysis---but th
 agreement of the extraction with ground truth, not an autonomous model's hallucination rate, and we
 claim only the former. Second, and decisively, \emph{semantic conditioning yields no measurable
 improvement} over a one-hot implementation identifier or over no conditioning at all, and the
-information-bounded \texttt{pqm4} target still never recovers under any conditioning signal. The
+information-bounded \texttt{pqm4} target still never recovers under any conditioning signal.
+Quantitatively, across three seeds and four profiling fractions the cross-domain \texttt{pqm4}
+guessing entropy (median $\mathrm{GE}_{\text{final}}$, lower is better) is essentially flat across
+conditioning signals---one-hot identifier $223$, rule-based LLM descriptor $257$, free-text LLM
+embedding $253$, no conditioning $270$---so the richer LLM-derived descriptors fail to beat, and the
+free-text embedding is if anything slightly worse than, the trivial one-hot baseline; on the
+reference target every signal solves the key ($\mathrm{GE}\!\to\!0$) regardless. The
 reason is structural, not a tuning failure: with only two (or three) implementations the semantic
 embedding is a \emph{per-implementation constant}, so within a target a FiLM gate on a constant is
 trivially absorbed, and a one-hot identifier already carries the same two bits that distinguish the
@@ -680,11 +686,16 @@ branches ($0.9$--$0.99$ probe accuracy with or without the penalty): decorrelati
 shared branch domain-invariant, which would require a domain-adversarial objective we deliberately
 avoid, since forcing invariance risks destroying the implementation-specific leakage that C1 shows is
 essential. Second, the Hamming-weight label is \emph{not} consistently concentrated in one branch---which
-branch probes higher is seed-dependent. We therefore do not claim a cleanly interpretable
-shared$=$common / private$=$specific decomposition; the penalty reduces redundancy, but \textsc{SILA-Net}'s
-measurable benefit comes from attention pooling (A12), not from an interpretable disentanglement. This
-is a controlled study (three seeds, reduced training budget), reported for mechanism insight rather than
-as an attack result.
+branch probes higher is seed-dependent. A direct branch-ablation attack---retraining the joint model,
+then zeroing one branch before the head and attacking the reference target---confirms this: neither
+branch alone is reliably sufficient, and which branch carries the attack flips across seeds (seed~0
+reaches a stable TTD of $132$ traces with the shared branch alone but fails with the private branch
+alone; seed~1 shows the mirror image, solving only with the private branch at $1654$ traces), whereas
+the full two-branch model solves both seeds ($301$ and $977$ traces). We therefore do not claim a
+cleanly interpretable shared$=$common / private$=$specific decomposition; the penalty reduces
+redundancy, but \textsc{SILA-Net}'s measurable benefit comes from attention pooling (A12), not from an
+interpretable disentanglement. This is a controlled study (reduced training budget, two--three seeds),
+reported for mechanism insight rather than as an attack result.
 
 \subsection{E5: Masked implementation}
 On the masked build, both shares leak strongly in the \emph{profiling} (variable-key)

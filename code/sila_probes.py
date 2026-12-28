@@ -155,6 +155,69 @@ def run_uncertainty_ge(ref_root, seeds=(0,), epochs=25, subset=None, on_update=N
     return rows
 
 
+def run_branch_ablation(ref_root, pqm4_root, seeds=(0,), epochs=25, subset=None, dis_w=0.1,
+                        on_update=None):
+    """Attack GE on the reference target using the shared branch only / private branch only /
+    both, from a jointly-trained disentangled model. Complements the probes: shows whether
+    either branch alone carries key-recovery information (it should not *create* any; Prop 1)."""
+    ref = load_impl(ref_root, "reference"); pq = load_impl(pqm4_root, "pqm4")
+    if subset:
+        for d in (ref, pq):
+            d["Xtr"] = d["Xtr"][:subset]; d["ytr"] = d["ytr"][:subset]
+    nc_by_dom = {"reference": ref["nc"], "pqm4": pq["nc"]}
+    pool = [("reference", ref["Xtr"], ref["ytr"]), ("pqm4", pq["Xtr"], pq["ytr"])]
+    rows = []
+    for s in seeds:
+        torch.manual_seed(s); np.random.seed(s)
+        net = CondSILA(nc_by_dom, cond_dim=1, condition=False).to(DEV)
+        z0 = torch.zeros(1, 1).to(DEV)
+        net(torch.zeros(2, 1, ref["Xtr"].shape[1]).to(DEV), torch.zeros(2, 1).to(DEV), "reference")
+        opt = torch.optim.Adam(net.parameters(), 1e-3)
+        sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs)); batch = 256
+        for ep in range(epochs):
+            net.train()
+            for dom, X, Y in pool:
+                Xt = torch.tensor(X).to(DEV); Yt = torch.tensor(Y).to(DEV)
+                pp = torch.randperm(len(Xt), device=DEV)
+                for i in range(0, len(Xt) - batch + 1, batch):
+                    idx = pp[i:i + batch]; xb = Xt[idx].unsqueeze(1)
+                    ee = z0.expand(xb.size(0), -1)
+                    z_s, z_p = net.parts(xb, ee)
+                    loss = ce_loss(net.heads[dom](torch.cat([z_s, z_p], 1)), Yt[idx]) \
+                        + dis_w * disentangle_loss(z_s, z_p)
+                    opt.zero_grad(); loss.backward(); opt.step()
+            sch.step()
+        # probabilities on the reference attack set under each branch configuration
+        net.eval(); Xat, bat, ta, hwf, nc = ref["Xat"], ref["bat"], ref["ta"], ref["hwf"], ref["nc"]
+        def probs(mode):
+            out = []
+            with torch.no_grad():
+                for i in range(0, len(Xat), 512):
+                    xb = torch.tensor(Xat[i:i + 512]).unsqueeze(1).to(DEV)
+                    z_s, z_p = net.parts(xb, z0.expand(xb.size(0), -1))
+                    if mode == "shared": z_p = torch.zeros_like(z_p)
+                    elif mode == "private": z_s = torch.zeros_like(z_s)
+                    out.append(torch.softmax(net.heads["reference"](torch.cat([z_s, z_p], 1)), 1).cpu().numpy())
+            return np.concatenate(out)
+        def ge(p):
+            Na = len(Xat); Q = 3329; cand = np.arange(Q)
+            pm = hwf(np.repeat(cand[:, None], Na, 1), np.repeat(bat[None, :], Q, 0))
+            lp = np.log(p + 1e-12); contrib = lp[np.arange(Na)[None, :], pm]
+            accs = []; rng = np.random.RandomState(9)
+            for _ in range(20):
+                pr = rng.permutation(Na); cum = np.cumsum(contrib[:, pr], 1)
+                accs.append((cum > cum[ta][None, :]).sum(0))
+            return np.mean(accs, 0)
+        r = {"seed": s}
+        for mode in ("both", "shared", "private"):
+            g = ge(probs(mode)); r["ge_%s" % mode] = round(float(g[-1]), 2); r["ttd_%s" % mode] = ttd_stable(g)
+        rows.append(r)
+        log("  branch_ablation seed%d | TTD both=%s shared=%s private=%s"
+            % (s, r["ttd_both"], r["ttd_shared"], r["ttd_private"]))
+        if on_update: on_update(rows)
+    return rows
+
+
 if __name__ == "__main__":
     torch.manual_seed(0)
     # smoke with random-ish tiny real data path check is done by the preliminary runner.
