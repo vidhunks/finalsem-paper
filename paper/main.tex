@@ -443,6 +443,21 @@ Masking an equal-size \emph{control} window at a non-leaking location
 attributed samples and not merely on trace energy, upgrading the A1/A7 attribution from
 correlational to causal.
 
+\textbf{The same occlusion test on \texttt{pqm4}.} Repeating the test on the predictor-limited
+\texttt{pqm4} target asks a necessarily weaker question---whether the \emph{partial}, sub-rank-1
+discrimination the \texttt{pqm4} model achieves still depends causally on the attributed region,
+since \texttt{pqm4} never reaches stable rank-1 within budget (A4/A6). It does, at the wider
+windows: masking the \texttt{pqm4} $|\mathrm{CPA}|$-peak window drives guessing entropy up from a
+baseline of $203$ to $387$ ($80$ samples) and $968$ ($160$ samples), whereas masking an equal-size
+control window at a near-zero-CPA location ($|\mathrm{CPA}|\!\approx\!0.004$) leaves it near
+baseline ($190$ and $227$ respectively). The narrowest $40$-sample window is inconclusive (leakage
+$153$ vs.\ control $161$, both within the noise of a non-recovering attack). HW-prediction accuracy
+stays near the majority-class floor throughout ($\approx\!0.21$--$0.25$ for $17$ classes), so---unlike
+the reference, where classification accuracy itself collapses---the causal signal on \texttt{pqm4} is
+carried by the GE degradation rather than by accuracy. The attribution is thus causal on \texttt{pqm4}
+as well: even the plateau's partial discrimination rests on the physically identified leakage samples,
+reinforcing that the plateau is an information/SNR limit (A4/A6), not a mislocated-leakage artefact.
+
 \subsection{A4: The pqm4 plateau is a predictor limit, not an identifiability ceiling}
 To explain the E3 plateau we give the attacker a perfect oracle HW predictor (the true
 label per trace) and rank candidates. For all three labels the oracle reaches rank~$1$
